@@ -1,5 +1,7 @@
 # Idea candidates (rev 2, 19 Nov 2026)
 
+**Chosen: idea A, built under the name Quorrel** (Right, 19 Nov). "Countermark" below is the working title.
+
 Rev 1 (generic reviews, pay-per-row, audit proxy) was dropped. Those are the ideas any AI brainstorm hands out, so other entrants likely have them. Rev 2 starts from our own survey of the live registry, which other entrants have not published.
 
 ## Our survey of the Agent Registry (19 Nov 2026, ~19:40 UTC)
