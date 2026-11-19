@@ -1,41 +1,75 @@
-# Idea candidates (19 Nov 2026)
+# Idea candidates (rev 2, 19 Nov 2026)
 
-## The field so far (GitHub, repos pushed since launch)
-About 13 public entries. What they build:
-- Badge bolted onto an existing agent: billsettle-concordium, verified-forecaster, gatekeeper-verified, gatecheck-concordium-agent, vet402-concordium-agent, mainsmarker. **Most crowded.**
-- Check the payee in the registry before paying (ALLOW/REVIEW/BLOCK): counterparty-guard. **Taken.**
-- Scoped spending mandates for regulated goods with Verify and Access and an x402 PLT shop: kuasa. **Taken.**
-- Everything-gateway (CIS-8004, CIS-8, Web3 ID gates, x402, Merkle audit log): concordium-trustgate-a2a. Wide and thin.
-- Audit trail and anchoring: mainsmarker, giskard09 anchor, trustgate. **Getting crowded.**
-- Nobody is building **reputation**. CIS-8004 copies only ERC-8004's identity registry. There is no Concordium reputation or validation registry.
+Rev 1 (generic reviews, pay-per-row, audit proxy) was dropped. Those are the ideas any AI brainstorm hands out, so other entrants likely have them. Rev 2 starts from our own survey of the live registry, which other entrants have not published.
 
-Useful facts from them:
-- The canonical testnet CIS-8004 registry is `<12802,0>` (DSP-AID pack, kuasa).
-- Entrants run the x402 facilitator in-process, with the seller sponsoring fees (counterparty-guard, kuasa), so there is no hosted facilitator to depend on.
-- Concordium released `Concordium/ccd-agent-kit` on 11 Nov: CLI and MCP servers for chain queries, signing and identity proofs. It is the newest sponsor tool and no entrant uses it yet.
+## Our survey of the Agent Registry (19 Nov 2026, ~19:40 UTC)
+Source: the official indexer `https://agent-registry-indexer.concordium.com` (all records), plus a random sample of Agent Cards fetched and hashed. Scripts: `scripts/survey/pull.py`, `scripts/survey/cards.py` (seed 7).
 
-## A. Vouch: reviews of agents that only verified, paying humans can write (recommended)
-- **Problem:** ERC-8004 reputation is mostly fake. In one preprint, 73.5% (Ethereum), 59.2% (BSC) and 90.6% (Base) of reviewers were coordinated Sybils. After removing them, 86.8% of rated Base agents had no valid feedback left. Concordium's own ERC-8004 article makes this point, but nothing answers it yet.
+| | Mainnet | Testnet |
+|---|---|---|
+| Agents registered | 5,176 | 1,308 |
+| Distinct owner accounts | 114 | 127 |
+| Largest single owner | 1,430 agents | 247 |
+| Share held by top 6 owners | 75% | |
+| Agents linked to another chain (CIS-8 external_reference) | **0** | **0** |
+| CIS-8 key bindings in the indexer | 1 empty record | 1 empty record |
+| Revoked | 9 | 244 |
+| Card sample | 400 | 300 |
+| Card unreachable | 14% | 17% |
+| Card hash mismatch (badge silently invalid) | 1.3% | 5.7% |
+| Reachable cards declaring x402Support true | **0 of 344** | 4 of 249 |
+| Reachable cards listing a callable service (A2A or MCP) | ~7% | ~7% |
+
+What it means:
+- "Bring your Ethereum or Solana agent" is the hackathon's headline. **Not one agent on either network has done it.**
+- **The badge says a human exists, not how many agents that human runs.** One human vouches for 1,430 agents.
+- About 15% of badges point at cards that are gone or changed.
+- Almost no registered agent can be paid or called, so they are registered shells, not participants in commerce.
+
+## A. Countermark: Concordium's human backing, readable from Ethereum (recommended)
+*A countermark is the stamp an authority struck on a foreign coin to make it valid in its own territory.*
+- **Problem:** ERC-8004 has 170,000+ agents, and Sybil reviewers dominate its reputation (59 to 91% in one preprint). Concordium can prove a human stands behind an agent, but zero agents have crossed over, and an EVM verifier cannot read Concordium.
 - **What it is:**
-  - A CIS-8004 companion reputation registry: a Rust contract on testnet plus an MCP server.
-  - A review is accepted only if two things hold. (1) The reviewer proves with Concordium ID, by zero-knowledge proof, that they are a unique verified human, and nothing personal is revealed. (2) They show an x402 payment receipt for that agent, so you can only rate an agent you paid.
-  - Agents query `get_reputation(badge)` over MCP before dealing with another agent.
-- **Hero moment:** a seller agent with fifty glowing reviews on a plain ERC-8004 listing shows 2 valid reviews on Vouch. Each fake review is refused on screen, one as a duplicate human and one with no payment.
-- **Scores on:** all three judged areas (identity, registry, payments). Usefulness is clear. The path to production is a mainnet contract plus the hosted MCP.
-- **Riskiest unknown:** uniqueness. Concordium proofs have no built-in nullifier, and one identity can open several accounts. Spike: the `compliant-reward-distribution` example does "one account per identity". Find how, in 2 hours. Fallback: one review per account, plus the payment requirement.
-- **Second risk:** PLT and x402 setup. Fallback: pay in CCD.
-
-## B. Verdict on Concordium: pay agents only for the work that passes
-- **What it is:** we built this at NEAR HACKATHON but never submitted it (`../../_archive/2026-11-near-hackathon-verdict/`). A buyer agent buys a batch (for example, 50 invoices extracted) from a badged seller agent. A fixed test checks every row. Payment is x402, per passing row, sponsored, in a PLT stablecoin. Failed rows are re-bought from another badged seller. The settlement record is anchored on chain.
-- **Scores on:** payments and registry, strongly, plus a hero moment the judges can see. Identity is weaker.
+  1. An existing ERC-8004 agent on Base Sepolia proves key control. This is the first real CIS-8 binding on testnet: the agent signs canonical bytes with `ethereum-personal-sign`, and the signature is verified on chain.
+  2. It gets a CIS-8004 entry with an `external_reference` and the Verified by Concordium badge.
+  3. A Countermark validator writes the result into **ERC-8004's own Validation Registry** on Base Sepolia: score, evidence URI and the Concordium token address. Any Ethereum agent or explorer then sees "human-backed" without knowing Concordium exists.
+  4. Each attestation costs an x402 payment on Concordium, with fees sponsored.
+  5. A revocation on Concordium is mirrored to Ethereum.
+- **Hero moment:** a plain EVM agent page on Base Sepolia shows the Concordium countermark. When the owner revokes it on Concordium, the mark goes red on Ethereum.
+- **Scores on:** identity (CIS-8 proof plus badge), registry (the first cross-chain link), payments (paid, sponsored attestations). The path to production is concrete: mainnet contracts 10082/10081 plus Base mainnet, and selling to ERC-8004 operators.
+- **Opener:** "Concordium's registry has 5,176 agents. Not one is linked to another chain."
 - **Risks:**
-  - Pre-event work rule: the brief invites agents you already run, and we would rebuild it on Concordium and say so. Still, it is less "new" than A.
-  - Escrow needs Protocol-Level Locks (not live) or a contract holding PLTs (unverified), so it would be pay-after-check rather than escrow.
+  - CIS-8 builders on testnet, and the `external_reference` schema is undocumented. Spike: run `tools/list` and one testnet binding (2 hours).
+  - The ERC-8004 Validation Registry address on Base Sepolia needs confirming. Fallback: deploy the reference contracts ourselves.
+- **Name check:** no blockchain-identity project uses it. There is a 0-star AI provenance toolkit called Countermark (bopose/countermark), and npm `countermark` is free. Alternative with no collisions at all: **Exequatur**, the legal recognition of a foreign act, though it is harder to say.
 
-## C. Flight Recorder: one line of MCP config makes any agent accountable
-- **What it is:** an MCP proxy that sits between any agent (Claude, OpenAI, LangGraph) and its tools. It hash-chains every tool call and result, anchors a Merkle root on Concordium every N minutes under the agent's badge, and requires owner approval for actions above a threshold. A public page lets anyone prove that an action happened and who answers for it. The pitch: "supports EU AI Act Art. 12 record keeping", never "compliant".
-- **Scores on:** registry, plus a strong "plug into the stack you already use" message (Workshop 6). Payments are thin unless x402 calls are logged too.
-- **Risk:** audit trails are getting crowded (trustgate, mainsmarker), so it would win only on being drop-in.
+## B. Habeas: produce the human behind an agent
+*Habeas corpus means "produce the body"; this tool produces the accountable human.*
+- **Problem:** when an agent cheats you, "a verified human stands behind it" is useless unless you know how to reach that human. Concordium is the only chain with a protocol-level lawful route (Privacy Guardians, a court order, then the IDP), and nobody explains or packages it.
+- **What it is:** paste an agent's badge, Concordium account or (via CIS-8) an EVM address. Habeas returns an accountability statement:
+  - owner account and fleet size ("this human runs 1,430 agents")
+  - the identity provider that verified them, and the IDP's jurisdiction
+  - the Privacy Guardian set and threshold
+  - the court orders a disclosure would need
+  - an evidence bundle of the agent's x402 payments and actions, hashed and anchored on chain with a timestamp, ready for a lawyer
+  
+  Merchants and agents call it over MCP before accepting a counterparty.
+- **Hero moment:** a refund-scam agent. Habeas produces a court-ready packet in 20 seconds, and the anchor proves the evidence existed before the dispute.
+- **Scores on:** identity, the deepest use of Concordium's unique feature. Registry is solid. Payments come in through the receipts. Usefulness is easy to explain to judges.
+- **Risk:** confirm that account credentials expose the IDP index and the anonymity revokers (Privacy Guardians) over gRPC. I believe they do (`ipIdentity`, `arData`). Spike: 1 hour.
+- **Name check:** no blockchain or agent project uses it. Existing repos are corpus tools and one agent-requirements tool.
+
+## C. Shingle: make a badged agent hireable in one command
+*To "hang out your shingle" is to open for business.*
+- **Problem:** 0 of 344 reachable mainnet cards accept x402, and ~93% list no callable endpoint.
+- **What it is:** `npx shingle up` wraps an existing agent's tools behind an x402 paywall on Concordium (PLT, sponsored fees, our own facilitator). It rewrites the Agent Card (services, `x402Support: true`) and re-pins the hash so the badge stays valid. A watchdog re-hashes the card and alerts before the badge breaks, since 15% are already broken.
+- **Scores on:** payments and registry. Identity is thin. It is a strong developer-tool path to production.
+- **Risk:** it overlaps x402 work by counterparty-guard and kuasa, and the demo is less dramatic.
+- **Name check:** no agent or blockchain collisions.
 
 ## Recommendation
-A. It is the only open niche, it uses all three judged areas, and it opens on a hard number. B's verify-then-pay loop can become Vouch's proof of payment, so its best part carries over.
+A, Countermark. It fills the one hole the hackathon's own headline promises and nobody has filled, it is backed by a number we measured, and it is the hardest to copy because it spans two chains and two registry standards.
+
+B, Habeas, is the strongest pure-Concordium story and could become A's "what happens when it goes wrong" screen.
+
+C's card watchdog is a cheap add-on to either.
