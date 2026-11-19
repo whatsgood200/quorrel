@@ -1,0 +1,82 @@
+// Domain model shared by the UI and every adapter implementation.
+
+export type ReportStatus = "answerable" | "revoked" | "not_answerable";
+
+/** The four hallmarks Quorrel strikes on an agent. */
+export interface Marks {
+  owner: { fleetSize: number };
+  verifiedBy: { idpId: number; name: string; short: string };
+  traceable: { guardianIds: number[]; threshold: number };
+  validTo: { yearMonth: string }; // "2030-12"
+}
+
+export interface EvmAgent {
+  erc8004Id: number;
+  name: string;
+  description: string;
+  owner: `0x${string}`;
+  chainName: "Base Sepolia";
+  chainId: 84532;
+}
+
+export interface ConcordiumSide {
+  badge: string; // Base58Check token address
+  tokenId: number;
+  ownerAccount: string;
+  bindTx: string;
+  registerTx: string;
+}
+
+export interface BaseMark {
+  feedbackTx: string;
+  feedbackIndex: number;
+  writtenAt: string; // ISO
+}
+
+export interface Revocation {
+  reason: "owner_revoked" | "key_unbound" | "credential_expired" | "agent_transferred";
+  concordiumTx: string;
+  baseTx: string;
+  at: string;
+}
+
+export interface AgentReport {
+  status: ReportStatus;
+  agent: EvmAgent;
+  concordium?: ConcordiumSide;
+  marks?: Marks;
+  base?: BaseMark;
+  revocation?: Revocation;
+  evidence?: { uri: string; sha256: string };
+  /** True when the data is seeded sample data, not read from a chain. */
+  sample: boolean;
+}
+
+export interface AtlasStats {
+  agents: number;
+  owners: number;
+  crossChainLinked: number;
+  brokenBadgePct: number;
+  asOf: string; // ISO date
+  network: "Concordium mainnet";
+}
+
+export interface WalletConnection {
+  address: string;
+  network: string;
+}
+
+/** Progress of a Quorrel mark from Concordium to Base. */
+export type IssueStep = "bound" | "verified" | "written";
+export interface IssueProgress {
+  step: IssueStep;
+  done: boolean;
+  tx?: string;
+}
+
+export interface BountyJob {
+  id: number;
+  title: string;
+  reward: string; // display string with unit
+  requiresAnswerable: true;
+}

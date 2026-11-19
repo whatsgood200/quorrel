@@ -1,64 +1,71 @@
-<!-- The design brief and the chosen system for this project. Fill the brief in Phase 1, propose two or three directions in Phase 2, record Right's pick here, then build only from tokens.css. Baseline: ../../_research/2026-11-design-interface-study.md. Borrow patterns, never a look: do not default to the fonts or colours named in that study. -->
+# Design: Quorrel
 
-# Design: <Product>
-
-## 1. Brief (before any pixels)
-
-- User, device and situation:
-- Their one goal on the main screen:
-- Content in priority order, with real copy:
-- Three words for the feel:
-- Avoid:
-- What makes this product's subject visually its own (the source of the one custom visual):
+## 1. Brief
+- **User, device and situation:** two users.
+  - The checker: a person, agent or contract about to deal with an unknown Ethereum agent. Any device, often a phone link from chat.
+  - The operator: Dami, at a laptop with MetaMask and the Concordium Wallet for Web, making an agent answerable.
+- **Their one goal on the main screen:** see at a glance whether an agent has an answerable person behind it, and the proof.
+- **Content in priority order:**
+  1. The claim
+  2. The check box
+  3. A sample report with four marks
+  4. Registry numbers we measured
+  5. The way in for operators
+- **Three words for the feel:** official, exact, calm.
+- **Avoid:** crypto neon, gradients, glass, identical card rows, caps eyebrows on every section, a single coloured headline word, the cream-and-terracotta and black-and-acid-green defaults.
+- **What makes the subject visually its own:** hallmarks. Silver is struck with four punches (maker, standard, assay office, date letter) so that someone answers for it. Quorrel strikes four on an agent:
+  - **Owner:** fleet size
+  - **Verified by:** the identity provider
+  - **Traceable:** guardians and threshold
+  - **Valid to:** credential expiry
 
 ## 2. Decisions
 
 | Decision | Choice | Why |
 |---|---|---|
-| Family | <paper and ink, or black and one colour> | <money, proof, infrastructure go paper; games, trading, live data go black> |
-| Display face | <name> | <what character it gives> |
-| Body face | <name>, 15 or 16px | |
-| Mono face | <name> | labels, nav, numbers, addresses |
-| Accent | <one colour, as a token> | used for the emphasized word, live status, the positive number |
-| Corners | <sharp 0 to 4px, or full pill> | one rule for the whole product |
-| Signature detail | <one repeated device: label marker, frame, grid> | |
-| Hero visual | <the live data shown, and the one custom visual> | |
+| Family | Paper and ink, in silver and steel (`--silver #E8EAED`, `--steel #22262D`) | Proof and accountability product; silver ties to hallmarks and avoids the cream default |
+| Display face | Bodoni Moda 500 and 700 | Engraved, official; used only for headlines, agent names, punch numerals and big stats |
+| Body face | Instrument Sans, 16px | Neutral, readable at small sizes; carries all data and UI |
+| Mono face | IBM Plex Mono, for hashes, addresses and code only | Hex must be readable. **Not** used for labels or nav (deliberate exception to the template) |
+| Accent | Verdigris `#2D7A6A` = answerable or valid | One meaning only. Oxblood `#7B2230` = revoked or refused. Both are states, not decoration |
+| Corners | Sharp (0 to 2px) | One rule; the punch shapes are the only curves |
+| Signature detail | The four struck punches, with captions in plain words | Repeated on the landing, check result, agent page, bounty board and in the video |
+| Hero visual | Our measured registry numbers, plus a sample plate of punches | Real data, not illustration |
+| Crossing rail | B's two-shore rail, restyled in silver and steel, **only** on the "mark issued" tracker and the developer explainer | Shows the mechanism where it matters |
 
-Directions offered to Right: <A, B, C in one line each>. Chosen: <which, and the date>.
+Directions offered to Right on 19 Nov:
+- **A. Papers** (a passport data page with a visa stamp)
+- **B. Crossing** (dark, two shores)
+- **C. Hallmark** (four punches)
+
+**Chosen: C, plus B's rail for the issuance tracker (Right, 19 Nov 2026).**
 
 ## 3. Rules for every screen
-
-- Headline under ten words, states the consequence, one emphasized word. 52px or larger on desktop, negative tracking.
-- A mono label above every section. Sections may be numbered.
-- One obvious main action per screen. Buttons name the action ("Contribute 50 USDC"), never "Submit".
-- The first screen shows live product data. No intro animation that delays the headline; respect reduced motion.
-- Every number carries its unit, its source or date, and the network.
-- Before any money action show, in these words: **You pay**, **Back right away**, **Most you can lose**, **Most you can make**.
-- A risk line under the main button. A banner when the data shown is sample data.
-- Offer Simple and Pro depths when the audience is mixed.
-- Refusals and failures get a page of their own, with contract address, block and raw data.
-- Loading, empty, error, disconnected and wrong network states on every screen. Empty states say what to do next.
-- Phone first: thumb sized targets, strong contrast, visible focus, labelled fields.
-- Banned: purple to blue gradients, glow, frosted glass, emoji as icons, rows of three identical cards, placeholder text.
+- Headline under ten words, stating the consequence. No single coloured word; emphasis comes from Bodoni at size. 52px or larger on desktop, negative tracking.
+- No caps eyebrow labels. Section headings are short Bodoni sentences. Numbers appear only where content is a sequence (the onboarding steps).
+- One obvious main action per screen, and buttons name it: "Check agent", "Bind this key", "Register on Concordium", "Revoke the mark", "Claim this job".
+- Every number carries its unit, its source or date, and its network.
+- Fee steps: before any paid check or transaction, show **You pay**, **Back right away**, **Most you can lose** and **Most you can make**, where they apply. Network fees on testnet are labelled as test tokens.
+- A sample-data banner whenever data is mock or sample.
+- A revoked or refused result is its own state, in oxblood, with the reason and the transaction.
+- Every screen has loading, empty, error, wallet-disconnected and wrong-network states. Empty states say what to do next.
+- Phone first: 44px targets, visible focus ring (`--focus`), labelled fields, reduced motion respected.
+- Banned: gradients as decoration, glow, glass, emoji icons, rows of identical cards, placeholder copy.
 
 ## 4. Component inventory
 
-| Component | Variants | Built | Notes |
-|---|---|---|---|
-| Button | primary, secondary, quiet | | one style each, from tokens |
-| Section label | | | mono, uppercase, with the marker |
-| Stat (big numeral) | with unit, change, source | | |
-| Action ticket | amount, presets, outcome rows | | |
-| Status bar | network, connection, block or date | | |
-| Table | numeric columns right aligned | | |
-| Receipt or evidence row | accepted, refused | | |
-| Empty, loading, error | | | |
+| Component | Variants | Notes |
+|---|---|---|
+| Button | primary (steel), secondary (outline), quiet (text) | sharp corners |
+| Punch | owner, verifiedBy, traceable, validTo; states struck, revoked, empty | SVG shapes: shield, oval, rectangle, cut-corner |
+| Plate | answerable, revoked, not answerable, not found, loading | groups four punches, name, proof links |
+| Crossing rail | steps bound, verified, written; failed step | issuance tracker only |
+| Stat | numeral, label, source line | Bodoni numeral |
+| Network bar | Concordium testnet, Base Sepolia, wallet state | in the header |
+| Evidence row | label, value, transaction link | |
+| Notice | sample data, wrong network, error | |
 
 ## 5. Self review before showing Right
-
-Take screenshots at phone and desktop width and check, one fix at a time:
-- [ ] Can a stranger say what it does from the first screen in five seconds?
-- [ ] Is there exactly one accent, and is it rare?
-- [ ] Does anything look generic, cluttered or hard to read? Prefer removing.
-- [ ] Do all colours, sizes and radii come from tokens.css?
-- [ ] Contrast, focus rings and tap targets pass.
+- [ ] A stranger can say what it does from the first screen in five seconds.
+- [ ] Phone width 375px: no sideways scroll, targets 44px or larger.
+- [ ] Every state on every screen reachable through the mock scenarios.
