@@ -1,6 +1,6 @@
 # Threat model: Quorrel
 
-Reviewed: 19 Nov 2026, for deployment v1 (Base Sepolia contracts, Concordium testnet attester, x402 API). Reviewer: agent. Shown to Right: 19 Nov 2026 (pending decision on findings 4, 6 and 12).
+Reviewed: 19 Nov 2026, for deployment v1 (Base Sepolia contracts, Concordium testnet attester, x402 API). Reviewer: agent. Shown to Right: 19 Nov 2026. Findings 4, 6, 10 and 12 accepted by Right the same day.
 
 ## 1. Actors
 | Actor | What they control | What they want |
@@ -49,24 +49,25 @@ Reviewed: 19 Nov 2026, for deployment v1 (Base Sepolia contracts, Concordium tes
 | 1 | Anyone can post feedback with tag `quorrel/answerable` on any agent | high / high | **fixed** | QuorrelGate reads only the validator's feedback | `test_attack_forgedTagFromStranger_ignored`, `testFuzz_onlyValidatorCounts`, fork `test_fork_attack_forgedTagIgnored` |
 | 2 | A marked agent sold or transferred on Base keeps its mark | high / high | **fixed** | `tag2` holds the bound key; the gate requires `ownerOf(agentId) == boundKey`, so a transfer voids the mark in the same block | `test_attack_transferVoidsMark`, fork `test_fork_attack_transferVoidsMark` |
 | 3 | A stranger with one verified identity mints many bound agents, and the attester pays Base gas to mark each | medium / high | **fix in attester** | (a) Mark only when the ERC-8004 owner equals the bound key. (b) Per-Concordium-owner limit of 5 marks a day. (c) Global daily gas cap on the validator, with a reserve kept for revocations. (d) Should: issuance paid by x402, so a mark costs the requester more than its gas. | attester unit tests `caps_issuance_per_owner`, `keeps_revocation_reserve` (to write with the attester) |
-| 4 | The validator key can mark any agent; a leak breaks every verdict | high / high | **accept for testnet, Right to confirm** | The key lives only in the host secret manager, separate from the deployer, with a small balance. The gate's validator is immutable, so rotation means a new gate. Production path: k-of-n attesters, then a ZK light-client proof (decision 002) | n/a (operational) |
+| 4 | The validator key can mark any agent; a leak breaks every verdict | high / high | **accepted for testnet (Right, 19 Nov)** | The key lives only in the host secret manager, separate from the deployer, with a small balance. The gate's validator is immutable, so rotation means a new gate. Production path: k-of-n attesters, then a ZK light-client proof (decision 002) | n/a (operational) |
 | 5 | The x402 facilitator sponsors fees for any payload sent to it | medium / medium | **fix in API** | Use `@x402/concordium`'s nine rules (recipient, amount, asset, expiry bound to sponsorship). `payTo` is fixed server-side. Price is set above the sponsored fee. Rate limit 10 per 10 s per IP and 5 per minute on deep checks. Daily sponsor cap. | API test `rejects_foreign_payTo`, curl loop showing 429 |
-| 6 | Attester downtime means a Concordium revocation or credential expiry is not mirrored, so the agent stays marked on Base | medium / high | **accept for testnet, Right to confirm** | Health endpoint plus alert, idempotent replay from the last finalized block on restart, expiry swept on every loop. Production: marks with a short validity that the attester refreshes, so silence means expiry | attester test `replays_missed_revocation_after_restart` |
+| 6 | Attester downtime means a Concordium revocation or credential expiry is not mirrored, so the agent stays marked on Base | medium / high | **accepted for testnet (Right, 19 Nov)** | Health endpoint plus alert, idempotent replay from the last finalized block on restart, expiry swept on every loop. Production: marks with a short validity that the attester refreshes, so silence means expiry | attester test `replays_missed_revocation_after_restart` |
 | 7 | Reentrancy in `claim` pays twice | high / high | **fixed** | Effects before the transfer; status enum | `test_attack_reentrantClaim` |
 | 8 | Double claim, stranger claim, claim after cancel, or cancel by a non-poster | high / high | **fixed** | Status checks and an owner check | `test_attack_doubleClaim`, `test_attack_strangerClaimsWithOthersAgent`, `test_attack_claimAfterCancel`, `test_cancel_refundsPoster_onlyPoster_onlyOpen` |
 | 9 | The judge-path "Run the revoke demo" button can be spammed to burn gas on both chains | low / n/a | **fix in web** | Server action only, our demo agent only, one run per 5 minutes globally and per IP, disabled when validator balance is low | API test `demo_button_rate_limited` |
-| 10 | Bounty race: two answerable agents claim the same job and the first block wins | low / low | **accept** | First come is the stated rule of the demo board; no funds are at risk | n/a |
+| 10 | Bounty race: two answerable agents claim the same job and the first block wins | low / low | **accepted (Right, 19 Nov)** | First come is the stated rule of the demo board; no funds are at risk | n/a |
 | 11 | The hosted evidence file is edited after a mark is written | medium / medium | **fixed by design** | `feedbackHash` on Base pins the SHA-256 of the evidence; an open verifier script re-checks it against Concordium | verifier script test (with the attester) |
-| 12 | ERC-8004 registries are upgradeable proxies controlled by the 8004 team; an upgrade could change semantics under the gate | low / medium | **accept, Right to confirm** | Pinned to v2.0.0 behaviour; fork tests catch drift; documented in limits | fork suite run before each deploy |
+| 12 | ERC-8004 registries are upgradeable proxies controlled by the 8004 team; an upgrade could change semantics under the gate | low / medium | **accepted (Right, 19 Nov)** | Pinned to v2.0.0 behaviour; fork tests catch drift; documented in limits | fork suite run before each deploy |
 | 13 | A burned or unknown agent makes `ownerOf` revert and bricks callers | medium / medium | **fixed** | `try/catch` returns false | `test_burnedMarkedAgent_falseNotRevert` |
 | 14 | A malformed `tag2` from our own attester gives a wrong verdict | low / medium | **fixed** | Strict parser (exact length, hex only); any failure means not answerable | `testFuzz_parseAddress_*`, `test_malformedTag2_notAnswerable` |
 | 15 | Evidence or marks leak personal data | high / high | **fixed by design** | Evidence holds only IDP id and name, guardian ids, threshold, credential expiry, fleet size and transaction hashes; never revealed attributes. Concordium proofs here reveal nothing | evidence schema test (with the attester) |
 
 ## 5. Accepted by Right
-- Finding 4 (validator key trust on testnet): _awaiting Right_
-- Finding 6 (attester liveness on testnet): _awaiting Right_
-- Finding 10 (bounty race): _awaiting Right_
-- Finding 12 (ERC-8004 upgradeability): _awaiting Right_
+Right, 19 Nov 2026, in reply to the four open findings: "Accept all four". Scope: the testnet build only; each returns to open before any mainnet deployment.
+- Finding 4: validator key trust on testnet
+- Finding 6: attester liveness on testnet
+- Finding 10: bounty race on the demo board
+- Finding 12: ERC-8004 registry upgradeability
 
 ## 6. Test evidence (19 Nov 2026)
 `forge test`: 30 passed, 4 fork tests skipped without `RUN_FORK`. `RUN_FORK=true forge test --match-path "test/fork/*"`: 4 passed against the live Base Sepolia registries (IdentityRegistry `0x8004A818…`, ReputationRegistry `0x8004B663…`, v2.0.0).
