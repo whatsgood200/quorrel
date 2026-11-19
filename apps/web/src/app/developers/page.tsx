@@ -2,16 +2,21 @@ import { CrossingRail } from "@/components/CrossingRail";
 
 export const metadata = { title: "Developers · Quorrel" };
 
-const SOLIDITY = `import {QuorrelGate} from "quorrel/QuorrelGate.sol";
+const SOLIDITY = `interface IQuorrelGate {
+    function isAnswerable(uint256 agentId) external view returns (bool);
+    function requireAnswerable(uint256 agentId) external view;
+}
 
 contract BountyBoard {
-    using QuorrelGate for uint256;
+    IQuorrelGate public immutable gate;
 
     function claim(uint256 jobId, uint256 agentId) external {
-        // Reverts unless Quorrel's validator holds an active
-        // "quorrel/answerable" mark on this ERC-8004 agent.
-        agentId.requireAnswerable();
-        _pay(jobId, agentId);
+        require(identity.ownerOf(agentId) == msg.sender, "not your agent");
+        // Reverts unless Quorrel's validator holds a live
+        // "quorrel/answerable" mark on this agent, issued to
+        // the key that still owns it.
+        gate.requireAnswerable(agentId);
+        _pay(jobId, msg.sender);
     }
 }`;
 
