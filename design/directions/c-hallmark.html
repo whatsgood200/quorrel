@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quorrel · Direction C: Hallmark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --silver:#E8EAED; --sheet:#F2F3F5; --steel:#22262D; --pewter:#5E6570; --punch:#2E333A; --rule:#CDD1D7;
+    --verdigris:#2D7A6A; --oxblood:#7B2230;
+    --display:"Bodoni Moda",Georgia,serif; --body:"Instrument Sans",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--silver);color:var(--steel);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+  /* brushed metal: a faint horizontal grain */
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,#ffffff22 0 1px,transparent 1px 3px)}
+  a{color:inherit}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 32px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:24px 0;border-bottom:1px solid var(--rule)}
+  .brand{font:700 26px var(--display);letter-spacing:-.01em}
+  nav{display:flex;gap:28px;font-size:15px;color:var(--pewter)}
+  nav a{text-decoration:none}nav a[aria-current]{color:var(--steel);font-weight:600}
+  .net{font-size:13px;color:var(--pewter)}
+
+  .hero{padding:64px 0 40px;max-width:900px}
+  h1{font:500 clamp(42px,6vw,80px)/1.02 var(--display);letter-spacing:-.025em}
+  .lede{margin-top:20px;font-size:18px;color:var(--pewter);max-width:52ch}
+  form{margin-top:30px;display:flex;max-width:560px;background:var(--sheet);border:1px solid var(--steel)}
+  form input{flex:1;border:0;background:transparent;padding:16px;font:400 15px var(--body);color:var(--steel);min-width:0}
+  form input:focus{outline:none}form:focus-within{outline:3px solid #22262D33}
+  form button{border:0;background:var(--steel);color:#fff;font:600 15px var(--body);padding:0 24px;cursor:pointer}
+
+  /* the plate: an agent's struck marks */
+  .plate{margin:28px 0 0;background:var(--sheet);border:1px solid var(--rule);padding:30px 32px 26px;position:relative}
+  .plate-head{display:flex;justify-content:space-between;align-items:baseline;gap:20px;flex-wrap:wrap}
+  .plate-head h2{font:700 30px var(--display);letter-spacing:-.01em}
+  .plate-head p{font-size:14px;color:var(--pewter)}
+  .state{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:var(--verdigris);font-size:15px}
+  .state svg{width:16px;height:16px}
+  .punches{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:28px}
+  .punch svg{width:100%;max-width:150px;height:92px;display:block}
+  .punch h3{font:600 15px var(--body);margin-top:14px}
+  .punch p{font-size:14px;color:var(--pewter);margin-top:2px;max-width:24ch}
+  .proof{margin-top:22px;padding-top:16px;border-top:1px solid var(--rule);display:flex;gap:28px;flex-wrap:wrap;font-size:13.5px;color:var(--pewter)}
+  .proof a{color:var(--steel);text-underline-offset:3px}
+  .sample{position:absolute;top:30px;right:32px;font-size:12.5px;color:var(--pewter)}
+
+  .atlas{display:grid;grid-template-columns:1.2fr repeat(4,1fr);gap:24px;padding:48px 0 72px;align-items:start}
+  .atlas h2{font:500 26px/1.15 var(--display)}
+  .atlas .src{font-size:13px;color:var(--pewter);margin-top:6px}
+  .atlas b{display:block;font:500 50px/1 var(--display);letter-spacing:-.02em}
+  .atlas .zero b{color:var(--oxblood)}
+  .atlas span{font-size:14px;color:var(--pewter)}
+  @media (max-width:900px){
+    nav,.net{display:none}
+    .punches{grid-template-columns:1fr 1fr}
+    .atlas{grid-template-columns:1fr 1fr}.atlas>div:first-child{grid-column:span 2}
+    .sample{position:static;margin-bottom:10px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">Quorrel</div>
+    <nav aria-label="Main"><a href="#" aria-current="page">Check an agent</a><a href="#">Atlas</a><a href="#">Make my agent answerable</a><a href="#">Developers</a></nav>
+    <div class="net">Concordium testnet and Base Sepolia</div>
+  </header>
+
+  <section class="hero">
+    <h1>Four marks say who answers for this agent.</h1>
+    <p class="lede">Silver carries a maker's mark so someone stands behind it. Quorrel strikes the same kind of marks on an Ethereum agent, from a verified Concordium identity, without naming the person.</p>
+    <form onsubmit="return false" role="search">
+      <label for="q" style="position:absolute;left:-9999px">Agent address, ERC-8004 id or Concordium badge</label>
+      <input id="q" placeholder="0x… address, agent id, or Concordium badge" value="Ledgerline, agent 4471 on Base Sepolia">
+      <button>Check agent</button>
+    </form>
+  </section>
+
+  <article class="plate" aria-label="Sample report">
+    <p class="sample">Sample report, not a live agent</p>
+    <div class="plate-head">
+      <div><h2>Ledgerline</h2><p>Bookkeeping agent, ERC-8004 id 4471 on Base Sepolia</p></div>
+      <span class="state"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Answerable</span>
+    </div>
+    <div class="punches">
+      <div class="punch">
+        <svg viewBox="0 0 150 92" aria-hidden="true"><defs><linearGradient id="bev" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B1F25"/><stop offset="1" stop-color="#3A4049"/></linearGradient></defs>
+          <path d="M20 8h110l-8 64-47 14-47-14z" fill="url(#bev)"/><text x="75" y="54" text-anchor="middle" font-family="Bodoni Moda" font-weight="700" font-size="30" fill="#E8EAED">1</text></svg>
+        <h3>Owner</h3><p>One verified person, running 1 agent.</p>
+      </div>
+      <div class="punch">
+        <svg viewBox="0 0 150 92" aria-hidden="true"><ellipse cx="75" cy="46" rx="62" ry="38" fill="url(#bev)"/><text x="75" y="55" text-anchor="middle" font-family="Bodoni Moda" font-weight="700" font-size="26" fill="#E8EAED">DTS</text></svg>
+        <h3>Verified by</h3><p>Digital Trust Solutions, a regulated identity provider.</p>
+      </div>
+      <div class="punch">
+        <svg viewBox="0 0 150 92" aria-hidden="true"><rect x="14" y="10" width="122" height="72" fill="url(#bev)"/><text x="75" y="55" text-anchor="middle" font-family="Bodoni Moda" font-weight="700" font-size="24" fill="#E8EAED">2 of 3</text></svg>
+        <h3>Traceable</h3><p>A court order and 2 of 3 privacy guardians can name the owner.</p>
+      </div>
+      <div class="punch">
+        <svg viewBox="0 0 150 92" aria-hidden="true"><path d="M30 8h90l22 22v32l-22 22H30L8 62V30z" fill="url(#bev)"/><text x="75" y="57" text-anchor="middle" font-family="Bodoni Moda" font-weight="700" font-size="25" fill="#E8EAED">2030</text></svg>
+        <h3>Valid to</h3><p>December 2030, when the identity credential expires.</p>
+      </div>
+    </div>
+    <div class="proof"><a href="#">Key bound on Concordium</a><a href="#">Agent registry entry</a><a href="#">Mark written on Base</a><a href="#">Evidence file and its hash</a></div>
+  </article>
+
+  <section class="atlas" aria-label="Registry today">
+    <div><h2>The registry today</h2><p class="src">Concordium mainnet, 19 Nov 2026. Our survey; the script is in the repo.</p></div>
+    <div><b>5,176</b><span>registered agents</span></div>
+    <div><b>114</b><span>owners behind them</span></div>
+    <div class="zero"><b>0</b><span>linked to another chain</span></div>
+    <div><b>15%</b><span>badges pointing at a missing or changed card</span></div>
+  </section>
+</div>
+</body>
+</html>

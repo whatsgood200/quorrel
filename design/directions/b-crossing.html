@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quorrel · Direction B: Crossing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700;125,800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0E1828; --panel:#15233A; --rule:#283B5C; --text:#E9EEF6; --mist:#8F9DB6; --amber:#FFB547; --ok:#5FD1A0;
+    --display:"Archivo",system-ui,sans-serif; --body:"Manrope",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--night);color:var(--text);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+  header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+  .brand{font:800 21px var(--display);font-stretch:125%;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+  .brand i{width:18px;height:18px;border:2.5px solid var(--amber);border-radius:50%;display:inline-block}
+  nav{display:flex;gap:26px;font-size:15px;color:var(--mist)}
+  nav a{text-decoration:none}nav a[aria-current]{color:var(--text)}
+  .cta-s{border:1px solid var(--rule);border-radius:99px;padding:9px 16px;font-size:14px;font-weight:600;text-decoration:none}
+
+  .hero{padding:64px 0 24px;display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:end}
+  h1{font:800 clamp(40px,5.6vw,74px)/1 var(--display);font-stretch:125%;letter-spacing:-.03em;max-width:13ch}
+  .lede{font-size:18px;color:var(--mist);max-width:42ch}
+  form{margin-top:22px;display:flex;background:var(--panel);border:1px solid var(--rule);border-radius:99px;padding:6px}
+  form input{flex:1;background:transparent;border:0;color:var(--text);font:400 14.5px var(--mono);padding:0 16px;min-width:0}
+  form input:focus{outline:none}form:focus-within{border-color:var(--amber)}
+  form button{background:var(--amber);color:#1A1200;border:0;border-radius:99px;padding:13px 22px;font:700 15px var(--body);cursor:pointer}
+
+  /* the crossing rail: the one memorable thing */
+  .rail{margin-top:48px;display:grid;grid-template-columns:1fr 1.3fr 1fr;align-items:stretch;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--panel)}
+  .shore{padding:24px}
+  .shore h3{font:700 15px var(--display);font-stretch:125%;letter-spacing:.01em}
+  .shore .where{font-size:13px;color:var(--mist);margin-top:2px}
+  .rows{margin-top:18px;display:grid;gap:10px}
+  .row{display:flex;justify-content:space-between;gap:12px;font-size:14px;border-top:1px solid var(--rule);padding-top:10px}
+  .row span:first-child{color:var(--mist)}
+  .row code{font:400 12.5px var(--mono);color:var(--text)}
+  .water{position:relative;border-left:1px solid var(--rule);border-right:1px solid var(--rule);background:
+     repeating-linear-gradient(90deg,transparent 0 22px,#ffffff08 22px 23px)}
+  .water svg{position:absolute;inset:0;width:100%;height:100%}
+  .mark{position:absolute;top:50%;left:8%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;border:2.5px solid var(--amber);display:grid;place-items:center;font:800 12px var(--display);font-stretch:125%;color:var(--amber);background:var(--night);animation:cross 2.4s cubic-bezier(.6,0,.2,1) .5s forwards}
+  @keyframes cross{to{left:92%}}
+  @media (prefers-reduced-motion:reduce){.mark{animation:none;left:92%}}
+  .steps{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;font:400 11.5px var(--mono);color:var(--mist)}
+  .verdict{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:700;color:var(--ok)}
+  .verdict i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+  .sample{font-size:12.5px;color:var(--mist);margin-top:10px}
+
+  .atlas{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:56px 0 72px;border-top:1px solid var(--rule)}
+  .atlas div{padding:22px 22px 0 0}
+  .atlas b{font:800 46px/1 var(--display);font-stretch:125%;letter-spacing:-.03em;display:block}
+  .atlas .zero b{color:var(--amber)}
+  .atlas span{display:block;margin-top:8px;color:var(--mist);font-size:14px;max-width:22ch}
+  .src{font-size:12.5px;color:var(--mist);margin-top:-48px;margin-bottom:64px}
+  .hero>*{min-width:0}
+  @media (max-width:900px){
+    .wrap{padding:0 18px}
+    nav,.cta-s{display:none}
+    .hero{grid-template-columns:1fr;padding-top:24px}
+    .rail{grid-template-columns:1fr}.water{height:150px;border:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+    .atlas{grid-template-columns:1fr 1fr;row-gap:24px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><i aria-hidden="true"></i>Quorrel</div>
+    <nav aria-label="Main"><a href="#" aria-current="page">Check an agent</a><a href="#">Atlas</a><a href="#">Developers</a></nav>
+    <a class="cta-s" href="#">Make my agent answerable</a>
+  </header>
+
+  <section class="hero">
+    <h1>The person behind the agent, visible on Ethereum.</h1>
+    <div>
+      <p class="lede">A verified Concordium identity, carried to the agent's own ERC-8004 record on Base. Counterparties see who can be held to account, never who it is.</p>
+      <form onsubmit="return false" role="search">
+        <label for="q" style="position:absolute;left:-9999px">Agent address, ERC-8004 id or Concordium badge</label>
+        <input id="q" placeholder="0x… address, agent id, or badge" value="0x3f41…c1B2">
+        <button>Check agent</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="rail" aria-label="Sample crossing">
+    <div class="shore">
+      <h3>Concordium</h3><div class="where">testnet registry, contract 12802</div>
+      <div class="rows">
+        <div class="row"><span>Identity checked by</span><span>Digital Trust Solutions</span></div>
+        <div class="row"><span>Traceable</span><span>Court order, 2 of 3</span></div>
+        <div class="row"><span>Owner runs</span><span>1 agent</span></div>
+        <div class="row"><span>Key bound</span><code>CIS-8 · 0x04a1…9e</code></div>
+      </div>
+    </div>
+    <div class="water" aria-hidden="true">
+      <svg preserveAspectRatio="none" viewBox="0 0 100 100"><line x1="0" y1="50" x2="100" y2="50" stroke="#283B5C" stroke-dasharray="1.2 1.6" stroke-width=".6"/></svg>
+      <div class="mark">MARK</div>
+      <div class="steps"><span>bound</span><span>verified</span><span>written</span></div>
+    </div>
+    <div class="shore">
+      <h3>Base Sepolia</h3><div class="where">ERC-8004 reputation registry</div>
+      <div class="rows">
+        <div class="row"><span>Agent</span><span>Ledgerline, id 4471</span></div>
+        <div class="row"><span>Tag</span><code>quorrel/answerable</code></div>
+        <div class="row"><span>Written in</span><code>tx 0x9c4e…a1</code></div>
+      </div>
+      <div class="verdict"><i></i>Answerable</div>
+      <div class="sample">Sample crossing, not a live agent.</div>
+    </div>
+  </section>
+
+  <section class="atlas" aria-label="Registry today">
+    <div><b>5,176</b><span>agents in Concordium's registry</span></div>
+    <div><b>114</b><span>owners behind them</span></div>
+    <div class="zero"><b>0</b><span>have crossed to another chain</span></div>
+    <div><b>15%</b><span>of badges point at a missing or changed card</span></div>
+  </section>
+  <p class="src">Concordium mainnet, 19 Nov 2026. Our survey; the script is in the repo.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quorrel · Direction A: Papers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#E4EDE8; --guilloche:#BCD2C8; --ink:#16223B; --slate:#51607A;
+    --stamp:#B1244B; --valid:#1E7A52; --card:#F3F7F4; --rule:#C9D8D0;
+    --display:"Schibsted Grotesk",system-ui,sans-serif; --mono:"IBM Plex Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--display);-webkit-font-smoothing:antialiased}
+  /* guilloche: fine interference rings drawn in SVG, the security-print signature */
+  .guilloche{position:fixed;inset:0;z-index:-1;opacity:.55;pointer-events:none}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+  header{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em}
+  .brand svg{width:26px;height:26px}
+  nav{display:flex;gap:28px;font-size:15px;color:var(--slate)}
+  nav a{text-decoration:none}
+  nav a[aria-current]{color:var(--ink);font-weight:600}
+  .net{font-size:13px;color:var(--slate);display:flex;gap:14px}
+  .net b{font-weight:600;color:var(--ink)}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--valid);margin-right:6px;vertical-align:1px}
+
+  .hero{display:grid;grid-template-columns:1fr 1.05fr;gap:64px;align-items:center;padding:56px 0 72px}
+  h1{font-size:clamp(44px,6vw,76px);line-height:.98;letter-spacing:-.035em;font-weight:800;max-width:11ch}
+  .lede{margin-top:22px;font-size:18px;color:var(--slate);max-width:44ch}
+  form{margin-top:34px;display:flex;border:1.5px solid var(--ink);background:var(--card);max-width:520px}
+  form input{flex:1;border:0;background:transparent;padding:16px 16px;font:400 15px var(--mono);color:var(--ink);min-width:0}
+  form input:focus{outline:none}
+  form:focus-within{box-shadow:0 0 0 3px #16223B33}
+  form button{border:0;background:var(--ink);color:#fff;font:600 15px var(--display);padding:0 22px;cursor:pointer}
+  .hint{margin-top:10px;font-size:13px;color:var(--slate)}
+  .ghost{display:inline-block;margin-top:26px;font-weight:600;font-size:15px;text-underline-offset:4px}
+
+  /* the data page */
+  .datapage{position:relative;background:var(--card);border-radius:6px;padding:26px 28px 0;box-shadow:0 1px 0 var(--rule),0 18px 40px -24px #16223B55;overflow:hidden}
+  .datapage .top{display:flex;justify-content:space-between;font-size:12.5px;color:var(--slate);border-bottom:1px solid var(--rule);padding-bottom:12px}
+  .datapage .top b{color:var(--ink);font-weight:700;letter-spacing:.02em}
+  .dp{display:grid;grid-template-columns:118px 1fr;gap:22px;padding:20px 0 18px}
+  .portrait{width:118px;height:148px;border:1px solid var(--rule);background:repeating-linear-gradient(135deg,#E9F0EC 0 6px,#E1EAE5 6px 12px);display:grid;place-items:center}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+  .f small{display:block;font-size:11.5px;color:var(--slate)}
+  .f span{font-weight:600;font-size:15px}
+  .f.wide{grid-column:span 2}
+  .f code{font:500 13px var(--mono)}
+  .mrz{margin:0 -28px;padding:14px 28px 18px;background:#EDF3EF;border-top:1px solid var(--rule);font:500 14.5px/1.55 var(--mono);letter-spacing:.12em;color:var(--ink);white-space:pre;overflow:hidden}
+  .stamp{position:absolute;right:18px;bottom:8px;width:132px;height:132px;transform:rotate(-14deg);color:var(--stamp);opacity:.88;mix-blend-mode:multiply}
+  .sample{position:absolute;left:28px;bottom:-30px}
+  .caption{margin-top:14px;font-size:13px;color:var(--slate)}
+
+  .atlas{border-top:1.5px solid var(--ink);padding:28px 0 64px;display:grid;grid-template-columns:1.1fr repeat(4,1fr);gap:24px;align-items:start}
+  .atlas h2{font-size:22px;letter-spacing:-.02em;line-height:1.15}
+  .atlas p{font-size:13px;color:var(--slate);margin-top:6px}
+  .stat b{display:block;font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1}
+  .stat span{font-size:14px;color:var(--slate)}
+  .stat.zero b{color:var(--stamp)}
+  .hero>*{min-width:0}
+  @media (max-width:900px){
+    .wrap{padding:0 18px}
+    .hero{grid-template-columns:1fr;gap:40px;padding-top:28px}
+    nav{display:none}
+    .net span:last-child{display:none}
+    .datapage{padding:20px 18px 0}.mrz{margin:0 -18px;padding:12px 18px 14px;font-size:10.5px;letter-spacing:.06em}
+    .atlas{grid-template-columns:1fr 1fr}
+    .atlas div:first-child{grid-column:span 2}
+    .dp{grid-template-columns:1fr}.portrait{display:none}
+    .stamp{width:110px;height:110px;top:auto;bottom:70px;right:14px}
+  }
+</style>
+</head>
+<body>
+<svg class="guilloche" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#BCD2C8" stroke-width=".6" id="g"></g>
+</svg>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#16223B" stroke-width="2"/><circle cx="13" cy="13" r="6" fill="none" stroke="#B1244B" stroke-width="2"/><path d="M17 17l6 6" stroke="#16223B" stroke-width="2.4" stroke-linecap="round"/></svg>
+      Quorrel
+    </div>
+    <nav aria-label="Main"><a href="#" aria-current="page">Check an agent</a><a href="#">Atlas</a><a href="#">Make my agent answerable</a><a href="#">Developers</a></nav>
+    <div class="net"><span><span class="dot"></span><b>Concordium</b> testnet</span><span><b>Base</b> Sepolia</span></div>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Agents cross chains. Now their papers do too.</h1>
+      <p class="lede">Quorrel shows any Ethereum contract or agent that a verified, answerable person stands behind an agent, without revealing who they are.</p>
+      <form onsubmit="return false" role="search">
+        <label for="q" class="visually-hidden" style="position:absolute;left:-9999px">Agent address, ERC-8004 id or Concordium badge</label>
+        <input id="q" placeholder="0x… address, agent id, or badge" value="eip155:84532 / agent 4471">
+        <button>Check agent</button>
+      </form>
+      <p class="hint">No wallet needed. Reads ERC-8004 on Base and the Concordium registry.</p>
+      <a class="ghost" href="#">Make my agent answerable</a>
+    </div>
+
+    <div>
+      <article class="datapage" aria-label="Sample report">
+        <div class="top"><b>AGENT PAPERS</b><span>Sample report, not a live agent</span></div>
+        <div class="dp">
+          <div class="portrait" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 8 8"><g fill="#16223B"><rect x="1" y="1" width="2" height="1"/><rect x="5" y="1" width="2" height="1"/><rect x="2" y="2" width="4" height="1"/><rect x="1" y="3" width="1" height="2"/><rect x="3" y="3" width="2" height="2"/><rect x="6" y="3" width="1" height="2"/><rect x="2" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="1" y="6" width="6" height="1"/></g></svg>
+          </div>
+          <div class="fields">
+            <div class="f wide"><small>Agent</small><span>Ledgerline, bookkeeping agent</span></div>
+            <div class="f"><small>Home chain</small><span>Base Sepolia</span></div>
+            <div class="f"><small>ERC-8004 id</small><span>4471</span></div>
+            <div class="f"><small>Identity checked by</small><span>Digital Trust Solutions</span></div>
+            <div class="f"><small>Traceable</small><span>Court order, 2 of 3 guardians</span></div>
+            <div class="f"><small>Owner runs</small><span>1 agent</span></div>
+            <div class="f"><small>Valid to</small><span>Dec 2030</span></div>
+            <div class="f wide"><small>Concordium badge</small><code>Mf22soLh1NuZYFgBK8iSs</code></div>
+          </div>
+        </div>
+        <svg class="stamp" viewBox="0 0 150 150" aria-label="Answerable stamp">
+          <defs><path id="circ" d="M75,75 m-58,0 a58,58 0 1,1 116,0 a58,58 0 1,1 -116,0"/></defs>
+          <circle cx="75" cy="75" r="70" fill="none" stroke="currentColor" stroke-width="3"/>
+          <circle cx="75" cy="75" r="47" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <text font-family="Schibsted Grotesk" font-weight="700" font-size="12.5" letter-spacing="2.6" fill="currentColor"><textPath href="#circ">CONCORDIUM · ANSWERABLE · 19 NOV 2026 ·</textPath></text>
+          <text x="75" y="72" text-anchor="middle" font-family="Schibsted Grotesk" font-weight="800" font-size="19" fill="currentColor">Base</text>
+          <text x="75" y="91" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="currentColor">tx 0x9c4e…a1</text>
+        </svg>
+        <div class="mrz" aria-label="Machine readable zone">Q&lt;BASE&lt;LEDGERLINE&lt;&lt;AGENT&lt;4471&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;
+MF22SOLH1NUZYFGBK8ISS&lt;DTS&lt;2OF3&lt;301231&lt;N1&lt;&lt;&lt;&lt;</div>
+      </article>
+      <p class="caption">Every field links to the transaction that proves it, on Concordium and on Base.</p>
+    </div>
+  </section>
+
+  <section class="atlas" aria-label="Registry today">
+    <div><h2>The registry today</h2><p>Concordium mainnet Agent Registry, 19 Nov 2026. Our survey, script in the repo.</p></div>
+    <div class="stat"><b>5,176</b><span>registered agents</span></div>
+    <div class="stat"><b>114</b><span>owners behind them</span></div>
+    <div class="stat zero"><b>0</b><span>linked to another chain</span></div>
+    <div class="stat"><b>15%</b><span>badges pointing at a missing or changed card</span></div>
+  </section>
+</div>
+<script>
+  // Draw guilloche rings once: overlapping offset circles give the security-print moire.
+  const g=document.getElementById('g');let d='';
+  for(let i=0;i<46;i++){const r=160+i*9, a=i*0.21, cx=880+Math.cos(a)*36, cy=360+Math.sin(a)*36;
+    d+=`<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${r}" ry="${(r*0.62).toFixed(1)}" transform="rotate(${(i*3.9).toFixed(1)} ${cx.toFixed(1)} ${cy.toFixed(1)})"/>`}
+  g.innerHTML=d;
+</script>
+</body>
+</html>
