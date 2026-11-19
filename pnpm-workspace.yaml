@@ -1,0 +1,9 @@
+packages:
+  - apps/*
+  - services/*
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver
+onlyBuiltDependencies:
+  - protobufjs
+  - esbuild
