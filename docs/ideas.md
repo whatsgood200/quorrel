@@ -73,3 +73,36 @@ A, Countermark. It fills the one hole the hackathon's own headline promises and 
 B, Habeas, is the strongest pure-Concordium story and could become A's "what happens when it goes wrong" screen.
 
 C's card watchdog is a cheap add-on to either.
+
+## Built elsewhere (research 19 Nov, per the rule in AGENTS.md section 14)
+
+### Human backing for ERC-8004 agents (Countermark's space)
+- **Self Agent ID** (Self Protocol, Celo): proof-of-human extension to ERC-8004. A ZK passport proof plus a nullifier mints a soulbound agent NFT, one agent per human by default, implementing all three registries. https://github.com/selfxyz/self-agent-id , https://docs.self.xyz/docs/agent-id/overview/
+- **World AgentKit** (World, March 2026, still beta): a human delegates a World ID (Orb iris) proof to an agent, tied to Coinbase x402 payments. https://www.coindesk.com/tech/2026/03/17/sam-altman-s-world-teams-up-with-coinbase-to-prove-there-is-a-real-person-behind-every-ai-transaction
+- **agent-passport** (community, Base): World ID plus ERC-8004 plus a soulbound badge, max 3 agents per human. https://github.com/eltociear/agent-passport
+- **What none of them do:** they prove a *unique* human, not an *answerable* one. No legal route leads from the agent back to a liable person, they do not reuse a regulated KYC already done elsewhere, and none carries an identity from another chain into ERC-8004's canonical registries with revocation mirrored.
+
+### Sybil-resistant agent reputation (Vouch's space): crowded
+Ethos (Base, staked vouching, slashable humanity attestations), RNWY Sybil X-Ray (150,000+ agents indexed across 12 chains), AgentVeil (EigenTrust over ERC-8004), 8k4 (107k agents scored), Helixa (Cred Score), MainStreet Trust Oracle, Verity Protocol, a stake-weighted bonding reference implementation, and Azeth. The empirical study finds 81% of valid ERC-8004 service agents carry Sybil-flagged feedback.
+
+## Vouch vs Countermark (verdict)
+**Countermark is more impressive for this event.**
+1. **Fit:** it delivers the hackathon's own headline, "prove everywhere", and our survey shows no one has done it (0 of 6,484 agents).
+2. **Depth:** two chains, two registry standards, an on-chain signature check, x402 and revocation propagation. Vouch is one contract plus a review UI.
+3. **Field:** Vouch enters a market with 9+ funded or indexed reputation projects. Its key mechanism, one review per human, is weak on Concordium because there is no native nullifier (one identity can open many accounts).
+4. **Story against the incumbents:** "Self and World prove a unique human. We prove an answerable one."
+
+To stay ahead of Self Agent ID and World AgentKit, Countermark's attestation should carry what only Concordium has:
+- the identity provider and jurisdiction
+- that a lawful disclosure route exists (Privacy Guardians plus a court order)
+- the owner's fleet size, public and honest (one Concordium owner runs 1,430 agents, where Self caps at one)
+
+It should also be revocable from Concordium in one action. This absorbs the best part of Habeas.
+
+## Invented names (collision check 19 Nov)
+| Name | GitHub repos with the name | npm |
+|---|---|---|
+| **Quorrel** | 0 | free |
+| **Torvane** | 2 (unrelated personal sites) | free |
+| **Nimbrel** | 1 (a studio placeholder) | free |
+| **Calyth** | 4 (empty or unrelated) | free |
