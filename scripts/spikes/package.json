@@ -1,0 +1,11 @@
+{
+  "name": "countermark-spikes",
+  "private": true,
+  "type": "module",
+  "description": "Throwaway feasibility spikes. Run: npm i, then node cis8.mjs <testnet account> and node reg.mjs <testnet account>",
+  "dependencies": {
+    "@concordium/web-sdk": "12.0.3",
+    "@grpc/grpc-js": "^1.12.0",
+    "ethers": "^6.13.0"
+  }
+}
