@@ -41,3 +41,6 @@ Silver is hallmarked with four punches: maker, standard, assay office and date l
 - A first used a cream ground. I changed it to security-print mint, so it isn't the stock cream look and passports really use it.
 - B first used near-black with green. I changed it to navy with amber, which is warmer and reads as a signal lamp, not a terminal.
 - None of the three emphasizes a single headline word in colour, puts caps eyebrows above every section, or uses rows of identical cards.
+
+## Correction (21 Nov)
+The mockups show "0 linked to another chain". That number was wrong (the indexer omits the link field). The built app uses the corrected figures: 2,464 of 5,176 mainnet agents link a key on another chain.

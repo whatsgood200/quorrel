@@ -13,7 +13,7 @@ Source: the official indexer `https://agent-registry-indexer.concordium.com` (al
 | Distinct owner accounts | 114 | 127 |
 | Largest single owner | 1,430 agents | 247 |
 | Share held by top 6 owners | 75% | |
-| Agents linked to another chain (CIS-8 external_reference) | **0** | **0** |
+| Agents linked to another chain (CIS-8 external_reference) | ~~0~~ **2,464 (48%)**, 37 owners, 596 Ethereum keys | ~~0~~ **230**, 38 owners, 34 Ethereum keys |
 | CIS-8 key bindings in the indexer | 1 empty record | 1 empty record |
 | Revoked | 9 | 244 |
 | Card sample | 400 | 300 |
@@ -23,14 +23,14 @@ Source: the official indexer `https://agent-registry-indexer.concordium.com` (al
 | Reachable cards listing a callable service (A2A or MCP) | ~7% | ~7% |
 
 What it means:
-- "Bring your Ethereum or Solana agent" is the hackathon's headline. **Not one agent on either network has done it.**
+- **Correction (21 Nov):** the 19 Nov table said 0 linked. The indexer's agent records omit the link field; re-reading every agent from chain state shows 2,464 mainnet and 230 testnet agents linked. Linking is common. What is missing is the other direction: none of the first 10,000 ERC-8004 reviews on Base Sepolia mentions Concordium, so Ethereum cannot see any of these links.
 - **The badge says a human exists, not how many agents that human runs.** One human vouches for 1,430 agents.
 - About 15% of badges point at cards that are gone or changed.
 - Almost no registered agent can be paid or called, so they are registered shells, not participants in commerce.
 
 ## A. Countermark: Concordium's human backing, readable from Ethereum (recommended)
 *A countermark is the stamp an authority struck on a foreign coin to make it valid in its own territory.*
-- **Problem:** ERC-8004 has 170,000+ agents, and Sybil reviewers dominate its reputation (59 to 91% in one preprint). Concordium can prove a human stands behind an agent, but zero agents have crossed over, and an EVM verifier cannot read Concordium.
+- **Problem:** ERC-8004 has 170,000+ agents, and Sybil reviewers dominate its reputation (59 to 91% in one preprint). Concordium can prove a human stands behind an agent, and half its agents already link an Ethereum or other key, but an EVM verifier cannot read Concordium, so the link is invisible where the agents do business.
 - **What it is:**
   1. An existing ERC-8004 agent on Base Sepolia proves key control. This is the first real CIS-8 binding on testnet: the agent signs canonical bytes with `ethereum-personal-sign`, and the signature is verified on chain.
   2. It gets a CIS-8004 entry with an `external_reference` and the Verified by Concordium badge.
@@ -39,7 +39,7 @@ What it means:
   5. A revocation on Concordium is mirrored to Ethereum.
 - **Hero moment:** a plain EVM agent page on Base Sepolia shows the Concordium countermark. When the owner revokes it on Concordium, the mark goes red on Ethereum.
 - **Scores on:** identity (CIS-8 proof plus badge), registry (the first cross-chain link), payments (paid, sponsored attestations). The path to production is concrete: mainnet contracts 10082/10081 plus Base mainnet, and selling to ERC-8004 operators.
-- **Opener:** "Concordium's registry has 5,176 agents. Not one is linked to another chain."
+- **Opener (corrected):** "Half of Concordium's 5,176 agents link a key on another chain. Ethereum cannot see any of it."
 - **Risks:**
   - CIS-8 builders on testnet, and the `external_reference` schema is undocumented. Spike: run `tools/list` and one testnet binding (2 hours).
   - The ERC-8004 Validation Registry address on Base Sepolia needs confirming. Fallback: deploy the reference contracts ourselves.
@@ -89,7 +89,7 @@ Ethos (Base, staked vouching, slashable humanity attestations), RNWY Sybil X-Ray
 
 ## Vouch vs Countermark (verdict)
 **Countermark is more impressive for this event.**
-1. **Fit:** it delivers the hackathon's own headline, "prove everywhere", and our survey shows no one has done it (0 of 6,484 agents).
+1. **Fit:** it delivers the hackathon's own headline, "prove everywhere". Linking keys is common (2,464 mainnet agents), but making the link readable and enforceable on Ethereum is not done (0 Concordium mentions in the first 10,000 ERC-8004 reviews on Base Sepolia).
 2. **Depth:** two chains, two registry standards, an on-chain signature check, x402 and revocation propagation. Vouch is one contract plus a review UI.
 3. **Field:** Vouch enters a market with 9+ funded or indexed reputation projects. Its key mechanism, one review per human, is weak on Concordium because there is no native nullifier (one identity can open many accounts).
 4. **Story against the incumbents:** "Self and World prove a unique human. We prove an answerable one."

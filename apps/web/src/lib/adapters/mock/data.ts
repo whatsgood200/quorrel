@@ -61,9 +61,13 @@ export function seedReports(): Map<number, AgentReport> {
 export const ATLAS: AtlasStats = {
   agents: 5176,
   owners: 114,
-  crossChainLinked: 0,
+  crossChainLinked: 2464,
+  evmLinked: 596,
   brokenBadgePct: 15,
-  asOf: "2026-11-19",
+  // First 10,000 entries (blocks up to 39,900,861); the full scan to chain head is pending (rate limited).
+  erc8004FeedbackScanned: 10000,
+  erc8004FeedbackFromConcordium: 0,
+  asOf: "2026-11-21",
   network: "Concordium mainnet",
 };
 

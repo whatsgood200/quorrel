@@ -55,8 +55,14 @@ export interface AgentReport {
 export interface AtlasStats {
   agents: number;
   owners: number;
+  /** Agents whose on-chain record links a key on another chain (CIS-8 external_reference), read from chain state. */
   crossChainLinked: number;
+  /** Of those, links to Ethereum-family (eip155) keys. */
+  evmLinked: number;
   brokenBadgePct: number;
+  /** ERC-8004 feedback entries we scanned on Base Sepolia, and how many of them come from Concordium. */
+  erc8004FeedbackScanned: number;
+  erc8004FeedbackFromConcordium: number;
   asOf: string; // ISO date
   network: "Concordium mainnet";
 }
