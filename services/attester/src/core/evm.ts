@@ -14,6 +14,18 @@ export function evmAddressFromUncompressed(publicKeyHex: string): string | null 
 }
 
 /**
+ * SEC1 compressed form of an uncompressed secp256k1 key: 02 or 03 (parity of y) followed by x.
+ * CIS-8 stores bindings in compressed form, so this is how we confirm a binding is for the same key.
+ */
+export function compressSecp256k1(publicKeyHex: string): string | null {
+  const hex = publicKeyHex.toLowerCase().replace(/^0x/, "");
+  if (!/^04[0-9a-f]{128}$/.test(hex)) return null;
+  const x = hex.slice(2, 66);
+  const yLastNibble = parseInt(hex.slice(129, 130), 16);
+  return (yLastNibble % 2 === 0 ? "02" : "03") + x;
+}
+
+/**
  * A CIS-8 binding proves control of a private key, and an EOA has the same address on every EVM chain,
  * so any eip155 namespace is acceptable. Contract wallets are out of scope: CIS-8 only verifies EOA signatures.
  */

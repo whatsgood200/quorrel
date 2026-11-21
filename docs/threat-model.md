@@ -1,6 +1,6 @@
 # Threat model: Quorrel
 
-Reviewed: 19 Nov 2026, for deployment v1 (Base Sepolia contracts, Concordium testnet attester, x402 API). Reviewer: agent. Shown to Right: 19 Nov 2026. Findings 4, 6, 10 and 12 accepted by Right the same day.
+Reviewed: 19 Nov 2026, updated 21 Nov (findings 16 to 19 from live testing), for deployment v1 (Base Sepolia contracts, Concordium testnet attester, x402 API). Reviewer: agent. Shown to Right: 19 Nov 2026. Findings 4, 6, 10 and 12 accepted by Right the same day.
 
 ## 1. Actors
 | Actor | What they control | What they want |
@@ -61,6 +61,10 @@ Reviewed: 19 Nov 2026, for deployment v1 (Base Sepolia contracts, Concordium tes
 | 13 | A burned or unknown agent makes `ownerOf` revert and bricks callers | medium / medium | **fixed** | `try/catch` returns false | `test_burnedMarkedAgent_falseNotRevert` |
 | 14 | A malformed `tag2` from our own attester gives a wrong verdict | low / medium | **fixed** | Strict parser (exact length, hex only); any failure means not answerable | `testFuzz_parseAddress_*`, `test_malformedTag2_notAnswerable` |
 | 15 | Evidence or marks leak personal data | high / high | **fixed by design** | Evidence holds only IDP id and name, guardian ids, threshold, credential expiry, fleet size and transaction hashes; never revealed attributes. Concordium proofs here reveal nothing | evidence schema test (with the attester) |
+| 16 | The card URL is attacker-chosen: fetching it could reach our own network or cloud metadata (SSRF), or hang the attester | high / high | **fixed** | https on 443 only; every DNS answer must be public unicast (mapped, NAT64, 6to4 judged by their IPv4); connection pinned to the checked address (no DNS rebinding); no redirects; 256 KB cap; one 8 s deadline over DNS, connect and body | `test/safeFetch.test.ts` (31 cases), live refusals in `scripts/try-safeget.ts` |
+| 17 | A revoked CIS-8 binding, or an MCP answer for a different key, is taken as proof the key is bound | high / high | **fixed** | Only `status: Active` bindings count; the returned key must be the same curve point (CIS-8 stores keys compressed) and namespace | `test/registry.test.ts` ownerOfKey attacks |
+| 18 | Fleet size is under-reported: the MCP caps owner listings at the request limit (max 1,000), and the indexer silently ignores `owner_account=` | medium / medium | **fixed** | Indexer `owner=` total, owner of returned record verified, cross-checked with the chain view when below the cap; disagreement refuses | `test/registry.test.ts` fleetSize cases |
+| 19 | Agent card JSON is attacker-controlled: ambiguous or malformed registrations could mark the wrong ERC-8004 agent | high / high | **fixed** | Strict UTF-8 JSON, exactly one registration on our registry (CAIP-10 exact match), integer id, hash must equal the on-chain metadata hash; the bound key must own that agent on Base | `test/core.test.ts` card and decide attacks |
 
 ## 5. Accepted by Right
 Right, 19 Nov 2026, in reply to the four open findings: "Accept all four". Scope: the testnet build only; each returns to open before any mainnet deployment.
@@ -69,5 +73,8 @@ Right, 19 Nov 2026, in reply to the four open findings: "Accept all four". Scope
 - Finding 10: bounty race on the demo board
 - Finding 12: ERC-8004 registry upgradeability
 
-## 6. Test evidence (19 Nov 2026)
+## 6. Test evidence (21 Nov 2026)
+Attester: 82 tests (`pnpm --filter attester test`), including SSRF, card, binding and decision attacks; a live read-only dry run on 7 real linked testnet agents refused each one for a named reason (`npx tsx src/check.ts <tokenId>`).
+
+### Contracts (19 Nov)
 `forge test`: 30 passed, 4 fork tests skipped without `RUN_FORK`. `RUN_FORK=true forge test --match-path "test/fork/*"`: 4 passed against the live Base Sepolia registries (IdentityRegistry `0x8004A818…`, ReputationRegistry `0x8004B663…`, v2.0.0).

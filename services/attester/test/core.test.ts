@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { erc8004IdFromCard, MAX_CARD_BYTES } from "../src/core/card.js";
 import { decide } from "../src/core/decide.js";
 import { buildEvidence, canonicalize, evidenceHash } from "../src/core/evidence.js";
-import { evmAddressFromUncompressed, isEvmNamespace } from "../src/core/evm.js";
+import { compressSecp256k1, evmAddressFromUncompressed, isEvmNamespace } from "../src/core/evm.js";
 import type { Facts } from "../src/core/types.js";
 
 // secp256k1 generator point = public key of private key 1; its address is a well-known vector.
@@ -44,6 +44,13 @@ describe("evm address derivation", () => {
     expect(evmAddressFromUncompressed(G.slice(2))).toBeNull();
     expect(evmAddressFromUncompressed(G + "00")).toBeNull();
     expect(evmAddressFromUncompressed("0x" + G.replace("04", "02"))).toBeNull();
+  });
+  it("compresses keys the way CIS-8 stores them", () => {
+    // The generator's y ends in ...b8 (even), so the compressed form starts 02. Vector checked against a live CIS-8 binding.
+    expect(compressSecp256k1(G)).toBe("0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798");
+    const live = "04bc4a00416970b4b13ca30d346660fc0ed8b1509592a46dc8efb8bbaefb2189c0b05e31c592276896f71324513ac647e568b82b6deff2fd3a8ca85e23bcf8a478";
+    expect(compressSecp256k1(live)).toBe("02bc4a00416970b4b13ca30d346660fc0ed8b1509592a46dc8efb8bbaefb2189c0");
+    expect(compressSecp256k1("02" + "11".repeat(32))).toBeNull();
   });
   it("accepts only eip155 namespaces with numeric chain ids", () => {
     expect(isEvmNamespace("eip155:1")).toBe(true);
