@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CheckForm } from "@/components/CheckForm";
 import { Plate } from "@/components/Plate";
 import { AtlasStats } from "@/components/AtlasStats";
-import { adapter } from "@/lib/adapters";
+import { adapter, adapterMode } from "@/lib/adapters";
 import { seedReports } from "@/lib/adapters/mock/data";
 
 // The landing doubles as the check page: claim, check box, a sample plate, and numbers we measured.
@@ -22,11 +22,20 @@ export default async function Home() {
           agent, from a verified Concordium identity, without naming the person.
         </p>
         <CheckForm />
-        <p className="try-list muted">
-          Try: <Link href="/agents/2288">Swarmline (answerable)</Link>
-          <Link href="/agents/3920">Tallyhand (revoked)</Link>
-          <Link href="/agents/5102">Quillstream (no owner)</Link>
-        </p>
+        {adapterMode === "live-reads" ? (
+          // Real ERC-8004 agents on Base Sepolia, by id: their names are set by third parties and can change.
+          <p className="try-list muted">
+            Try real agents on Base Sepolia: <Link href="/agents/1">agent 1</Link>
+            <Link href="/agents/13">agent 13</Link>
+            <Link href="/agents/14">agent 14</Link>
+          </p>
+        ) : (
+          <p className="try-list muted">
+            Try: <Link href="/agents/2288">Swarmline (answerable)</Link>
+            <Link href="/agents/3920">Tallyhand (revoked)</Link>
+            <Link href="/agents/5102">Quillstream (no owner)</Link>
+          </p>
+        )}
       </section>
 
       <section aria-label="Sample report" style={{ paddingBottom: 24 }}>
