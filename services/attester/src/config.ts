@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+/** Hosts often pass an empty field as "" rather than leaving it unset; treat that as unset, never as 0 or "". */
+const blankToUndefined = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
+
 // All runtime configuration comes from env vars, validated once at startup.
 // The validator key (QUORREL_VALIDATOR_KEY) is read only by index.ts to build the writer and is never logged.
 const schema = z.object({
@@ -24,16 +27,16 @@ const schema = z.object({
   CAP_DAILY_BUDGET_WEI: z.coerce.bigint().default(20_000_000_000_000_000n), // 0.02 ETH on testnet
   REVOCATION_RESERVE_WEI: z.coerce.bigint().default(2_000_000_000_000_000n), // 0.002 ETH kept for revokes
   /** Concordium account that sponsors x402 fees; its key comes from CCD_FACILITATOR_KEY (secret). */
-  CCD_FACILITATOR_ADDRESS: z.string().optional(),
+  CCD_FACILITATOR_ADDRESS: z.preprocess(blankToUndefined, z.string().min(1).optional()),
   /** Account that receives deep-check payments; defaults to the facilitator account. */
-  PAY_TO: z.string().optional(),
+  PAY_TO: z.preprocess(blankToUndefined, z.string().min(1).optional()),
   DEEP_CHECK_PRICE_MICROCCD: z.coerce.bigint().default(10_000_000n), // 10 CCD, above the sponsored transfer fee
   /** socket | xff-rightmost | header:<name>. Pick from /diag/headers evidence on the real host. */
   CLIENT_IP_SOURCE: z.string().default("socket"),
   /** "1" exposes /diag/headers; turn off once CLIENT_IP_SOURCE is settled. */
   DIAG_HEADERS: z.enum(["0", "1"]).default("0"),
   /** Base block of the validator's first mark; recovery reads our events from here. Unset: no recovery. */
-  MARKS_FROM_BLOCK: z.coerce.number().int().nonnegative().optional(),
+  MARKS_FROM_BLOCK: z.preprocess(blankToUndefined, z.coerce.number().int().positive().optional()),
   /** "1" stops new marks; revocations always continue. */
   PAUSE_ISSUANCE: z.enum(["0", "1"]).default("0"),
 });
