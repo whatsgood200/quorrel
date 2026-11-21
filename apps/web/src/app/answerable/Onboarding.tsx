@@ -13,6 +13,7 @@ import { initialOnboarding, isPast, onboardingReducer, type Phase } from "@/lib/
 export function Onboarding() {
   const wallets = useWallets();
   const [s, dispatch] = useReducer(onboardingReducer, initialOnboarding);
+  const [consent, setConsent] = useState(false);
 
   // Both wallets connected moves the flow on to picking an agent.
   useEffect(() => {
@@ -113,8 +114,9 @@ export function Onboarding() {
                 The key registry checks the signature on chain and records that this Ethereum key belongs to your verified
                 account. You pay a testnet fee in test CCD; nothing else.
               </p>
+              <PublicLinkConsent checked={consent} onChange={setConsent} />
               <div className="btn-row">
-                <button className="btn btn-primary" onClick={() => void bind()} disabled={s.busy}>
+                <button className="btn btn-primary" onClick={() => void bind()} disabled={s.busy || !consent}>
                   {s.busy ? "Binding on Concordium…" : "Bind this key"}
                 </button>
               </div>
@@ -162,6 +164,29 @@ export function Onboarding() {
         </Notice>
       )}
     </>
+  );
+}
+
+/**
+ * Threat-model finding 24, accepted by Right on this condition: the operator confirms, before binding, that the link
+ * is public and permanent. The list says exactly what goes on Base, and that no personal attributes do.
+ */
+function PublicLinkConsent({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="notice" style={{ marginTop: 0 }}>
+      <strong>What becomes public, permanently</strong>
+      Quorrel writes these facts on Base inside the mark. They cannot be deleted later, even if you revoke the mark:
+      <ul style={{ margin: "8px 0 8px 18px", padding: 0 }}>
+        <li>that your Concordium account backs this Ethereum agent key</li>
+        <li>the identity provider that verified you, and the privacy guardians who hold your disclosure keys</li>
+        <li>when your identity credential expires, and how many agents your account runs</li>
+      </ul>
+      Your name, date of birth, nationality and documents are never published.
+      <label style={{ display: "flex", gap: 10, alignItems: "flex-start", marginTop: 10, cursor: "pointer" }}>
+        <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} style={{ width: 18, height: 18, marginTop: 3 }} />
+        <span>I understand this link is public and permanent.</span>
+      </label>
+    </div>
   );
 }
 
