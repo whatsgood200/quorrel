@@ -28,8 +28,10 @@ const schema = z.object({
   /** Account that receives deep-check payments; defaults to the facilitator account. */
   PAY_TO: z.string().optional(),
   DEEP_CHECK_PRICE_MICROCCD: z.coerce.bigint().default(10_000_000n), // 10 CCD, above the sponsored transfer fee
-  /** Header the hosting proxy sets with the real client IP (e.g. fly-client-ip). Unset: socket address. */
-  CLIENT_IP_HEADER: z.string().optional(),
+  /** socket | xff-rightmost | header:<name>. Pick from /diag/headers evidence on the real host. */
+  CLIENT_IP_SOURCE: z.string().default("socket"),
+  /** "1" exposes /diag/headers; turn off once CLIENT_IP_SOURCE is settled. */
+  DIAG_HEADERS: z.enum(["0", "1"]).default("0"),
   /** Base block of the validator's first mark; recovery reads our events from here. Unset: no recovery. */
   MARKS_FROM_BLOCK: z.coerce.number().int().nonnegative().optional(),
   /** "1" stops new marks; revocations always continue. */

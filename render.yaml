@@ -1,0 +1,42 @@
+# Render Blueprint for the Quorrel attester (free plan, no disk).
+# State is rebuilt from our own marks on Base at every start, so restarts and the lack of a disk lose nothing.
+# Secrets are declared with sync: false and entered in the Render dashboard, never in this file.
+services:
+  - type: web
+    name: quorrel-attester
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./services/attester/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8787"
+      - key: PUBLIC_URL
+        value: https://quorrel-attester.onrender.com
+      - key: STATE_PATH
+        value: /data/state.json
+      - key: CONCORDIUM_NETWORK
+        value: testnet
+      - key: POLL_MS
+        value: "15000"
+      - key: SWEEP_MS
+        value: "120000"
+      - key: PAUSE_ISSUANCE
+        value: "0"
+      # Render documents no client-IP header. Start on the socket with diagnostics on, read /diag/headers,
+      # then set CLIENT_IP_SOURCE from that evidence and set DIAG_HEADERS to 0.
+      - key: CLIENT_IP_SOURCE
+        value: socket
+      - key: DIAG_HEADERS
+        value: "1"
+      - key: MARKS_FROM_BLOCK
+        sync: false
+      - key: QUORREL_VALIDATOR_KEY
+        sync: false
+      - key: CCD_FACILITATOR_ADDRESS
+        sync: false
+      - key: CCD_FACILITATOR_KEY
+        sync: false

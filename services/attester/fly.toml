@@ -13,7 +13,7 @@ primary_region = "ams"
   STATE_PATH = "/data/state.json"
   CONCORDIUM_NETWORK = "testnet"
   # Fly's proxy overwrites this header with the real client IP, so clients cannot forge it (threat finding 23).
-  CLIENT_IP_HEADER = "fly-client-ip"
+  CLIENT_IP_SOURCE = "header:fly-client-ip"
   POLL_MS = "15000"
   SWEEP_MS = "120000"
   PAUSE_ISSUANCE = "0"

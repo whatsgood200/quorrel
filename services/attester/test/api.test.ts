@@ -5,7 +5,7 @@ import { sha256 } from "@noble/hashes/sha2";
 import { bytesToHex } from "@noble/hashes/utils";
 import { describe, expect, it } from "vitest";
 import type { AgentReport } from "../src/api/report.js";
-import { buildApp, type HealthState } from "../src/api/server.js";
+import { buildApp, parseClientIpSource, rightmostForwardedFor, type HealthState } from "../src/api/server.js";
 import { canonicalize, evidenceHash, type Evidence } from "../src/core/evidence.js";
 import { Store } from "../src/state/store.js";
 
@@ -36,7 +36,7 @@ function app(over: { report?: (id: number) => Promise<AgentReport | null>; payme
       return { secret: "paid content" };
     },
     payment: over.payment ?? null,
-    clientIpHeader: "x-test-ip",
+    clientIp: { mode: "header", name: "x-test-ip" },
   });
   return { a, calls: () => calls };
 }
@@ -113,5 +113,26 @@ describe("public API", () => {
     const post = await a.request("/marks", { method: "POST", headers: { "x-test-ip": "2.2.2.2" } });
     expect(post.status).toBe(404);
     expect(await post.json()).toEqual({ data: null, error: "not found" });
+  });
+});
+
+describe("client IP source", () => {
+  it("parses the allowed forms and refuses anything else", () => {
+    expect(parseClientIpSource(undefined)).toEqual({ mode: "socket" });
+    expect(parseClientIpSource("xff-rightmost")).toEqual({ mode: "xff-rightmost" });
+    expect(parseClientIpSource("header:Fly-Client-IP")).toEqual({ mode: "header", name: "fly-client-ip" });
+    expect(() => parseClientIpSource("header:x y")).toThrow();
+    expect(() => parseClientIpSource("trust-everything")).toThrow();
+  });
+  // Attack: a client prepends its own X-Forwarded-For to pose as many addresses; only the proxy's last entry counts.
+  it("attack: client-supplied X-Forwarded-For entries are ignored in xff-rightmost mode", () => {
+    expect(rightmostForwardedFor("6.6.6.6, 7.7.7.7, 203.0.113.9")).toBe("203.0.113.9");
+    expect(rightmostForwardedFor(" 203.0.113.9 ")).toBe("203.0.113.9");
+    expect(rightmostForwardedFor(undefined)).toBeUndefined();
+    expect(rightmostForwardedFor("x".repeat(100))).toBeUndefined();
+  });
+  it("the diagnostics route does not exist unless enabled", async () => {
+    const { a } = app();
+    expect((await get(a, "/diag/headers")).status).toBe(404);
   });
 });

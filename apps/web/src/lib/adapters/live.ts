@@ -50,13 +50,22 @@ const envelope = <T extends z.ZodTypeAny>(data: T) => z.object({ data: data.null
 export function liveAdapter(attesterUrl: string): QuorrelAdapter {
   const base = attesterUrl.replace(/\/$/, "");
 
+  /**
+   * The attester may run on a free host that sleeps when idle and takes about a minute to wake.
+   * A quick first attempt, then one patient retry, so a sleeping host never shows as an error.
+   */
   async function getJson(path: string): Promise<Result<{ status: number; body: unknown }>> {
-    try {
-      const res = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(15_000) });
-      return ok({ status: res.status, body: await res.json() });
-    } catch {
-      return fail("NETWORK", "Could not reach the Quorrel attester. Try again in a moment.");
+    for (const timeout of [15_000, 75_000]) {
+      try {
+        const res = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(timeout) });
+        // 502 to 504 come from the host's proxy while the service is starting.
+        if (res.status >= 502 && res.status <= 504 && timeout === 15_000) continue;
+        return ok({ status: res.status, body: await res.json() });
+      } catch {
+        // timeout or connection refused: try once more with the long timeout
+      }
     }
+    return fail("NETWORK", "Could not reach the Quorrel attester. Try again in a moment.");
   }
 
   async function reportById(id: number): Promise<Result<AgentReport>> {

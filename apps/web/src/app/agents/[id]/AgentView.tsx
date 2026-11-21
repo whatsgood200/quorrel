@@ -42,14 +42,7 @@ export function AgentView({ query }: { query: string }) {
         <p className="small muted">
           <Link href="/">Check another agent</Link>
         </p>
-        {view.state === "loading" && (
-          <>
-            <p className="muted" style={{ marginTop: 24 }} role="status">
-              Reading ERC-8004 on Base Sepolia and the Concordium registry for {query}…
-            </p>
-            <div className="skeleton" aria-hidden="true" />
-          </>
-        )}
+        {view.state === "loading" && <Loading query={query} />}
         {view.state === "error" && (
           <>
             <ErrorNotice error={view.error} />
@@ -74,6 +67,25 @@ export function AgentView({ query }: { query: string }) {
         )}
       </section>
     </div>
+  );
+}
+
+/** After a few seconds, explains that a free-hosted attester may be waking up, so a slow check does not look broken. */
+function Loading({ query }: { query: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSlow(true), 6000);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <>
+      <p className="muted" style={{ marginTop: 24 }} role="status">
+        {slow
+          ? "Still working. The attester runs on a free host that sleeps when idle; waking it can take up to a minute."
+          : `Reading ERC-8004 on Base Sepolia and the Concordium registry for ${query}…`}
+      </p>
+      <div className="skeleton" aria-hidden="true" />
+    </>
   );
 }
 

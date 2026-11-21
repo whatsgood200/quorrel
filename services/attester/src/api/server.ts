@@ -25,8 +25,31 @@ export interface ServerDeps {
   deepCheck: (erc8004Id: number) => Promise<unknown>;
   /** x402 middleware for the deep-check route, or null when no payment account is configured. */
   payment: MiddlewareHandler | null;
-  /** Header set by the hosting proxy with the real client IP (e.g. "fly-client-ip"); unset means use the socket. */
-  clientIpHeader?: string;
+  /** Where the real client IP comes from; see clientIpOf. Default: the socket address. */
+  clientIp?: ClientIpSource;
+  /** Echo the proxy's client-IP headers at /diag/headers, to find out which one the host sets. Off in normal running. */
+  diagHeaders?: boolean;
+}
+
+/**
+ * - socket: the TCP peer (correct with no proxy; behind a proxy every client shares the proxy's address)
+ * - header: a header the host's proxy always overwrites (Fly: fly-client-ip). Never use a header clients can set.
+ * - xff-rightmost: the last X-Forwarded-For entry, i.e. the address the host's single proxy hop saw;
+ *   entries a client sends itself sit to the left and are ignored.
+ */
+export type ClientIpSource = { mode: "socket" } | { mode: "header"; name: string } | { mode: "xff-rightmost" };
+
+export function parseClientIpSource(raw: string | undefined): ClientIpSource {
+  if (!raw || raw === "socket") return { mode: "socket" };
+  if (raw === "xff-rightmost") return { mode: "xff-rightmost" };
+  const m = /^header:([a-z0-9-]{1,64})$/i.exec(raw);
+  if (m) return { mode: "header", name: m[1].toLowerCase() };
+  throw new Error(`CLIENT_IP_SOURCE must be socket, xff-rightmost or header:<name>, got "${raw}"`);
+}
+
+export function rightmostForwardedFor(xff: string | undefined): string | undefined {
+  const last = xff?.split(",").map((s) => s.trim()).filter(Boolean).pop();
+  return last && last.length <= 64 ? last : undefined;
 }
 
 const json = (c: Context, status: number, data: unknown, error: string | null = null, cache = "no-store") => {
@@ -57,14 +80,18 @@ function rateLimit(name: string, max: number, windowMs: number, ipOf: (c: Contex
  */
 export function buildApp(d: Omit<ServerDeps, "port">): Hono {
   const app = new Hono();
-  const ipOf = (c: Context) => {
-    const fromProxy = d.clientIpHeader ? c.req.header(d.clientIpHeader) : undefined;
-    if (fromProxy) return fromProxy;
+  const socketOf = (c: Context) => {
     try {
       return getConnInfo(c).remote.address ?? "unknown";
     } catch {
       return "unknown"; // no socket (in-process requests in tests)
     }
+  };
+  const source = d.clientIp ?? { mode: "socket" };
+  const ipOf = (c: Context): string => {
+    if (source.mode === "header") return c.req.header(source.name)?.slice(0, 64) || socketOf(c);
+    if (source.mode === "xff-rightmost") return rightmostForwardedFor(c.req.header("x-forwarded-for")) || socketOf(c);
+    return socketOf(c);
   };
 
   app.use("*", async (c, next) => {
@@ -77,6 +104,21 @@ export function buildApp(d: Omit<ServerDeps, "port">): Hono {
   app.use("/v1/deep-check/*", rateLimit("deep", 5, 60_000, ipOf));
 
   app.get("/healthz", (c) => json(c, 200, { status: "ok", ...d.health() }));
+
+  if (d.diagHeaders) {
+    // Temporary: shows what the host's proxy sends, so CLIENT_IP_SOURCE can be set from evidence, not guesswork.
+    app.get("/diag/headers", (c) =>
+      json(c, 200, {
+        socket: socketOf(c),
+        xForwardedFor: c.req.header("x-forwarded-for") ?? null,
+        xRealIp: c.req.header("x-real-ip") ?? null,
+        trueClientIp: c.req.header("true-client-ip") ?? null,
+        cfConnectingIp: c.req.header("cf-connecting-ip") ?? null,
+        flyClientIp: c.req.header("fly-client-ip") ?? null,
+        rateLimitKey: ipOf(c),
+      }),
+    );
+  }
 
   app.get("/marks", (c) =>
     json(

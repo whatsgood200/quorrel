@@ -75,3 +75,28 @@ describe("live adapter", () => {
     expect(r.ok && r.data.agent.erc8004Id).toBe(1);
   });
 });
+
+describe("sleeping attester", () => {
+  it("retries once when the host's proxy answers 503 while waking, then succeeds", async () => {
+    let calls = 0;
+    vi.stubGlobal("fetch", async () => {
+      calls++;
+      return calls === 1
+        ? new Response("starting", { status: 503 })
+        : new Response(JSON.stringify({ data: goodReport, error: null }), { status: 200 });
+    });
+    const r = await live.getReport("1");
+    expect(r.ok).toBe(true);
+    expect(calls).toBe(2);
+  });
+  it("gives up after the second attempt with a clear message", async () => {
+    let calls = 0;
+    vi.stubGlobal("fetch", async () => {
+      calls++;
+      throw new TypeError("fetch failed");
+    });
+    const r = await live.getReport("1");
+    expect(!r.ok && r.error.code).toBe("NETWORK");
+    expect(calls).toBe(2);
+  });
+});

@@ -4,7 +4,7 @@ import { loadConfig } from "./config.js";
 import { gather } from "./gather.js";
 import { buildPaywall } from "./api/payments.js";
 import { buildReport } from "./api/report.js";
-import { startServer, type HealthState } from "./api/server.js";
+import { parseClientIpSource, startServer, type HealthState } from "./api/server.js";
 import { decide } from "./core/decide.js";
 import { reconcile, type Outcome } from "./reconcile.js";
 import { BaseReader } from "./sources/base.js";
@@ -112,7 +112,8 @@ startServer({
           grpc: { host: cfg.CONCORDIUM_GRPC_HOST, port: cfg.CONCORDIUM_GRPC_PORT },
         })
       : null,
-  clientIpHeader: cfg.CLIENT_IP_HEADER,
+  clientIp: parseClientIpSource(cfg.CLIENT_IP_SOURCE),
+  diagHeaders: cfg.DIAG_HEADERS === "1",
 });
 console.log(`attester on :${cfg.PORT}, mode ${writer.mode}, validator ${writer.address}, Concordium ${cfg.CONCORDIUM_NETWORK}, Base ${cfg.BASE_CHAIN_ID}`);
 
