@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  '@concordium/web-sdk': 12.0.2
+
 importers:
 
   .: {}
@@ -54,8 +57,8 @@ importers:
   services/attester:
     dependencies:
       '@concordium/web-sdk':
-        specifier: 12.0.3
-        version: 12.0.3(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)
+        specifier: 12.0.2
+        version: 12.0.2(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)
       '@grpc/grpc-js':
         specifier: ^1.14.7
         version: 1.14.7
@@ -183,8 +186,8 @@ packages:
     resolution: {integrity: sha512-poJUD5qFh57wenTUKP93gL4YLSzsfnznniRgEY7OaUwa2drkLyAw+SQO0Ou7THwz8elT7pXB4bLKvIm+J+4RpA==}
     engines: {node: '>=16'}
 
-  '@concordium/web-sdk@12.0.3':
-    resolution: {integrity: sha512-oSW3x6HW7c460AmuyBBCIpes0OynfilobwHR4vsL6yEWnHVqjLZ7+zGsa+mLH665y3pPZQBjHcu5R+yK7mqXqA==}
+  '@concordium/web-sdk@12.0.2':
+    resolution: {integrity: sha512-GyB4WQQKnNq/VOCQaVbLBHPFoszvU17Klqj5mbpGkvrdSDvny5J/VosWtr2LHAHo7OrDRBDzRtAobuzglay86Q==}
     engines: {node: '>=16'}
     peerDependencies:
       '@protobuf-ts/runtime-rpc': ^2.8.2
@@ -2963,7 +2966,7 @@ snapshots:
 
   '@concordium/rust-bindings@4.0.1': {}
 
-  '@concordium/web-sdk@12.0.3(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)':
+  '@concordium/web-sdk@12.0.2(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)':
     dependencies:
       '@concordium/rust-bindings': 4.0.1
       '@grpc/grpc-js': 1.14.7
@@ -3805,7 +3808,7 @@ snapshots:
 
   '@x402/concordium@2.31.0(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)':
     dependencies:
-      '@concordium/web-sdk': 12.0.3(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)
+      '@concordium/web-sdk': 12.0.2(@protobuf-ts/runtime-rpc@2.11.1)(cbor2@1.12.0)
       '@x402/core': 2.31.0
     transitivePeerDependencies:
       - '@protobuf-ts/runtime-rpc'
