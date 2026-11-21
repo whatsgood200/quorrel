@@ -1,9 +1,11 @@
 import { z } from "zod";
 
 // All runtime configuration comes from env vars, validated once at startup.
-// Secrets (the Base validator key) are read by the signer module only, never logged.
+// The validator key (QUORREL_VALIDATOR_KEY) is read only by index.ts to build the writer and is never logged.
 const schema = z.object({
   PORT: z.coerce.number().int().positive().default(8787),
+  CONCORDIUM_NETWORK: z.enum(["testnet", "mainnet"]).default("testnet"),
+  CONCORDIUM_CAIP2: z.string().default("ccd:4221332d34e1694168c2a0c0b3fd0f27"),
   CONCORDIUM_GRPC_HOST: z.string().min(1).default("grpc.testnet.concordium.com"),
   CONCORDIUM_GRPC_PORT: z.coerce.number().int().positive().default(20000),
   CIS8004_CONTRACT: z.string().regex(/^\d+,\d+$/).default("12802,0"),
@@ -13,6 +15,16 @@ const schema = z.object({
   ERC8004_IDENTITY: z.string().regex(/^0x[0-9a-fA-F]{40}$/).default("0x8004A818BFB912233c491871b3d84c89A494BD9e"),
   ERC8004_REPUTATION: z.string().regex(/^0x[0-9a-fA-F]{40}$/).default("0x8004B663056A597Dffe9eCcC1965A193B7388713"),
   FEEDBACK_TAG: z.string().min(1).max(64).default("quorrel/answerable"),
+  /** Public base URL of this service; marks point at <PUBLIC_URL>/evidence/<hash>.json. */
+  PUBLIC_URL: z.string().url().default("http://localhost:8787"),
+  STATE_PATH: z.string().min(1).default("./data/state.json"),
+  POLL_MS: z.coerce.number().int().min(2000).default(15_000),
+  SWEEP_MS: z.coerce.number().int().min(10_000).default(120_000),
+  CAP_MARKS_PER_OWNER_DAILY: z.coerce.number().int().min(0).default(5),
+  CAP_DAILY_BUDGET_WEI: z.coerce.bigint().default(20_000_000_000_000_000n), // 0.02 ETH on testnet
+  REVOCATION_RESERVE_WEI: z.coerce.bigint().default(2_000_000_000_000_000n), // 0.002 ETH kept for revokes
+  /** "1" stops new marks; revocations always continue. */
+  PAUSE_ISSUANCE: z.enum(["0", "1"]).default("0"),
 });
 
 export type Config = z.infer<typeof schema>;

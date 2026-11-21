@@ -11,18 +11,20 @@ export interface Sources {
   base: BaseReader;
   /** CAIP-10 of the ERC-8004 identity registry on Base, e.g. "eip155:84532:0x8004A818...". */
   identityRegistryCaip: string;
-  validator: string;
 }
 
 /**
  * Collects every fact the decision needs for one Concordium agent. Network and RPC failures throw
  * (the caller retries later); untrusted-content failures (bad card) become facts so the decision can name them.
+ * Whether a mark already exists is NOT derived here: the card is attacker-controlled, so reconcile asks Base
+ * about the agent id it recorded when it wrote the mark.
  */
-export async function gather(tokenId: number, s: Sources): Promise<{ facts: Facts; hasActiveMark: boolean }> {
+export async function gather(tokenId: number, s: Sources): Promise<Facts> {
   const agent = await s.registry.agentOf(tokenId);
-  const ref = agent.externalReference && agent.externalReference.kind === "Cis8"
-    ? (agent.externalReference as { namespace: string; keyType: string; publicKeyHex: string })
-    : null;
+  const ref =
+    agent.externalReference && agent.externalReference.kind === "Cis8"
+      ? (agent.externalReference as { namespace: string; keyType: string; publicKeyHex: string })
+      : null;
 
   const [keyOwner, card, credential, fleetSize] = await Promise.all([
     ref ? s.registry.ownerOfKey(ref) : Promise.resolve(null),
@@ -32,11 +34,8 @@ export async function gather(tokenId: number, s: Sources): Promise<{ facts: Fact
   ]);
 
   const erc8004Id = "error" in card ? null : card.erc8004AgentId;
-  const [baseOwner, mark] = erc8004Id === null
-    ? [null, null]
-    : await Promise.all([s.base.ownerOf(erc8004Id), s.base.activeMark(erc8004Id, s.validator)]);
-
-  return { facts: { agent, keyOwner, card, baseOwner, credential, fleetSize }, hasActiveMark: mark !== null };
+  const baseOwner = erc8004Id === null ? null : await s.base.ownerOf(erc8004Id);
+  return { agent, keyOwner, card, baseOwner, credential, fleetSize };
 }
 
 async function readCard(uri: string | null, registryCaip: string): Promise<Facts["card"]> {

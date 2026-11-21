@@ -15,7 +15,6 @@ const sources = {
   credentials: new CredentialReader(cfg.CONCORDIUM_GRPC_HOST, cfg.CONCORDIUM_GRPC_PORT),
   base: new BaseReader(cfg.BASE_RPC_URL, cfg.BASE_CHAIN_ID, cfg.ERC8004_IDENTITY, cfg.ERC8004_REPUTATION, cfg.FEEDBACK_TAG),
   identityRegistryCaip: `eip155:${cfg.BASE_CHAIN_ID}:${cfg.ERC8004_IDENTITY}`,
-  validator,
 };
 
 const ids = process.argv.slice(2).map(Number).filter(Number.isSafeInteger);
@@ -26,7 +25,9 @@ if (ids.length === 0) {
 
 for (const id of ids) {
   try {
-    const { facts, hasActiveMark } = await gather(id, sources);
+    const facts = await gather(id, sources);
+    const cardId = "error" in facts.card ? null : facts.card.erc8004AgentId;
+    const hasActiveMark = cardId !== null && (await sources.base.activeMark(cardId, validator)) !== null;
     const ref = facts.agent.externalReference as { namespace?: string; publicKeyHex?: string } | null;
     const decision = decide(facts, hasActiveMark, new Date());
     console.log(JSON.stringify({

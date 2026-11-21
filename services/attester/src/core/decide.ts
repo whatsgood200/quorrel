@@ -30,8 +30,10 @@ export function decide(f: Facts, hasActiveMark: boolean, now: Date): Decision {
 
   // The binding must belong to the same Concordium account that owns the agent, so nobody can
   // reference a key someone else bound.
-  if (f.keyOwner === null) reasons.push("key is not bound in CIS-8");
-  else if (f.keyOwner !== a.ownerAccount) reasons.push("key is bound to a different Concordium account");
+  if (ref && ref.kind === "Cis8") {
+    if (f.keyOwner === null) reasons.push("key is not bound in CIS-8");
+    else if (f.keyOwner !== a.ownerAccount) reasons.push("key is bound to a different Concordium account");
+  }
 
   let erc8004AgentId: number | null = null;
   if ("error" in f.card) reasons.push(`agent card unusable: ${f.card.error}`);
