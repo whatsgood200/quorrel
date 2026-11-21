@@ -17,7 +17,7 @@ export function Plate({ report }: { report: AgentReport }) {
         <div>
           <h2 className="plate-name">{agent.name}</h2>
           <p className="plate-sub">
-            {agent.description && `${agent.description.replace(/[.!?]\s*$/, "")}. `}ERC-8004 id {agent.erc8004Id} on {agent.chainName}.
+            {agent.description && `${agent.description.replace(/[.!?]\s*$/, "")}${agent.description.endsWith("…") ? "" : "."} `}ERC-8004 id {agent.erc8004Id} on {agent.chainName}.
           </p>
         </div>
         <span className={`status status-${status}`}>

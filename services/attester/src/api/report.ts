@@ -37,7 +37,14 @@ export async function readRegistration(uri: string | null): Promise<{ name: stri
       bytes = await safeGet(uri, MAX_META_BYTES);
     }
     const j = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) as { name?: unknown; description?: unknown };
-    const clean = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max) : "");
+    const clean = (v: unknown, max: number) => {
+      if (typeof v !== "string") return "";
+      const t = v.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+      if (t.length <= max) return t;
+      // Cut at a word boundary and mark the cut, so a long description never ends mid-word.
+      const cut = t.slice(0, max - 1);
+      return cut.slice(0, Math.max(cut.lastIndexOf(" "), Math.floor(max / 2))).replace(/[\s,;:.-]+$/, "") + "…";
+    };
     return { name: clean(j.name, 80) || fallback.name, description: clean(j.description, 280) || "" };
   } catch {
     // Refused fetch, bad encoding or bad JSON: the content is untrusted, so any failure shows the placeholder.

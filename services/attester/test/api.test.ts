@@ -136,3 +136,22 @@ describe("client IP source", () => {
     expect((await get(a, "/diag/headers")).status).toBe(404);
   });
 });
+
+describe("registration text", () => {
+  it("cuts long descriptions at a word boundary with an ellipsis", async () => {
+    const { readRegistration } = await import("../src/api/report.js");
+    const long = "Corgent re-runs or cross-checks results " + "word ".repeat(80);
+    const uri = "data:application/json," + encodeURIComponent(JSON.stringify({ name: "Corgent", description: long }));
+    const r = await readRegistration(uri);
+    expect(r.description.length).toBeLessThanOrEqual(280);
+    expect(r.description.endsWith("…")).toBe(true);
+    expect(r.description).not.toMatch(/\s…$/);
+  });
+  it("strips control characters and falls back on junk", async () => {
+    const { readRegistration } = await import("../src/api/report.js");
+    const r = await readRegistration("data:application/json," + encodeURIComponent(JSON.stringify({ name: "a\u0000b\nc" })));
+    expect(r.name).toBe("a b c");
+    expect((await readRegistration("data:application/json,{not json")).name).toBe("Unnamed agent");
+    expect((await readRegistration(null)).name).toBe("Unnamed agent");
+  });
+});
