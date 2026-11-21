@@ -64,7 +64,6 @@ function deps(w: ReturnType<typeof world>, f: () => Facts, over: Partial<Reconci
     store: new Store(join(mkdtempSync(join(tmpdir(), "q-")), "state.json")),
     limits: { perOwnerDaily: 5, dailyBudgetWei: ETH / 10n, revocationReserveWei: ETH / 100n },
     evidenceCtx: { concordiumNetwork: "ccd:t", cis8004: "12802,0", cis8: "12801,0", baseChainId: 84532, identityRegistry: "0x8004A818BFB912233c491871b3d84c89A494BD9e" },
-    publicUrl: "https://attester.example",
     now: () => new Date("2026-11-21T10:00:00Z"),
     ...over,
   };

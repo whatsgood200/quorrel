@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { sha256 } from "@noble/hashes/sha2";
 import { bytesToHex } from "@noble/hashes/utils";
 import type { Facts } from "./types.js";
@@ -58,4 +59,59 @@ export function canonicalize(value: unknown): string {
 
 export function evidenceHash(e: Evidence): string {
   return "0x" + bytesToHex(sha256(new TextEncoder().encode(canonicalize(e))));
+}
+
+const DATA_URI_PREFIX = "data:application/json;base64,";
+export const MAX_EVIDENCE_BYTES = 4096;
+
+/**
+ * The evidence travels inside the mark itself as the ERC-8004 feedbackURI, so it lives on Base permanently
+ * and nobody has to trust our server to keep it. The bytes are the canonical JSON, so sha256(bytes) == feedbackHash.
+ */
+export function toDataUri(e: Evidence): string {
+  const bytes = new TextEncoder().encode(canonicalize(e));
+  if (bytes.length > MAX_EVIDENCE_BYTES) throw new Error(`evidence is ${bytes.length} bytes, over ${MAX_EVIDENCE_BYTES}`);
+  return DATA_URI_PREFIX + Buffer.from(bytes).toString("base64");
+}
+
+const evidenceSchema = z.object({
+  schema: z.literal("quorrel/evidence/v1"),
+  network: z.object({ concordium: z.string().max(64), base: z.number().int() }),
+  concordium: z.object({
+    cis8004: z.string().max(32),
+    cis8: z.string().max(32),
+    tokenId: z.number().int().nonnegative(),
+    badge: z.string().max(64),
+    ownerAccount: z.string().max(64),
+    cardSha256: z.string().max(80),
+  }),
+  base: z.object({ identityRegistry: z.string().max(64), erc8004AgentId: z.number().int().nonnegative(), boundKey: z.string().regex(/^0x[0-9a-f]{40}$/) }),
+  marks: z.object({
+    fleetSize: z.number().int().nonnegative(),
+    idp: z.object({ id: z.number().int(), name: z.string().max(80) }),
+    guardians: z.array(z.number().int()).max(20),
+    threshold: z.number().int().positive(),
+    validTo: z.string().regex(/^\d{6}$/),
+  }),
+  checkedAtBlock: z.object({ height: z.number().int().nonnegative(), hash: z.string().max(80) }),
+});
+
+/**
+ * Reads evidence back from a feedbackURI and checks it against the feedbackHash written beside it.
+ * Returns null for anything that is not exactly our canonical evidence: wrong prefix, oversized, bad JSON,
+ * wrong shape, or bytes that do not hash to feedbackHash.
+ */
+export function fromDataUri(uri: string, feedbackHash: string): Evidence | null {
+  if (!uri.startsWith(DATA_URI_PREFIX) || uri.length > DATA_URI_PREFIX.length + Math.ceil(MAX_EVIDENCE_BYTES / 3) * 4) return null;
+  const bytes = Uint8Array.from(Buffer.from(uri.slice(DATA_URI_PREFIX.length), "base64"));
+  if ("0x" + bytesToHex(sha256(bytes)) !== feedbackHash.toLowerCase()) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    return null;
+  }
+  const r = evidenceSchema.safeParse(parsed);
+  // Re-canonicalize: the stored bytes must already be canonical, or the hash would not be reproducible.
+  return r.success && canonicalize(r.data) === new TextDecoder().decode(bytes) ? (r.data as Evidence) : null;
 }

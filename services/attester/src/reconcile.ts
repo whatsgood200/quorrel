@@ -1,5 +1,5 @@
 import { decide } from "./core/decide.js";
-import { buildEvidence, evidenceHash } from "./core/evidence.js";
+import { buildEvidence, evidenceHash, toDataUri } from "./core/evidence.js";
 import { evmAddressFromUncompressed } from "./core/evm.js";
 import type { Facts } from "./core/types.js";
 import type { ActiveMark } from "./sources/base.js";
@@ -15,7 +15,6 @@ export interface ReconcileDeps {
   store: Store;
   limits: CapLimits;
   evidenceCtx: { concordiumNetwork: string; cis8004: string; cis8: string; baseChainId: number; identityRegistry: string };
-  publicUrl: string; // where /evidence/<hash>.json is served
   now(): Date;
 }
 
@@ -95,7 +94,8 @@ export async function reconcile(tokenId: number, d: ReconcileDeps): Promise<Outc
 
   const evidence = buildEvidence(facts, { ...d.evidenceCtx, block: await d.blockRef() }, evmAddress, erc8004AgentId);
   const hash = evidenceHash(evidence);
-  const uri = `${d.publicUrl}/evidence/${hash}.json`;
+  // The evidence rides inside the mark as a data URI: permanent on Base, verifiable without our server.
+  const uri = toDataUri(evidence);
 
   if (d.writer.mode === "dry-run") return { tokenId, action: "would-mark", erc8004AgentId, reasons: [] };
 
@@ -104,7 +104,7 @@ export async function reconcile(tokenId: number, d: ReconcileDeps): Promise<Outc
   const cap = canIssue(day, facts.agent.ownerAccount, cost, balance, d.limits);
   if (!cap.ok) return { tokenId, action: "refused", reasons: [cap.reason] };
 
-  // Publish the evidence before the mark points at it.
+  // Keep a local copy for the API; the authoritative copy is the one written on Base.
   d.store.state.evidence[hash] = evidence;
   d.store.save();
   const w = await d.writer.mark(erc8004AgentId, evmAddress, uri, hash);

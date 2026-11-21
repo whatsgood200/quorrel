@@ -30,6 +30,8 @@ const schema = z.object({
   DEEP_CHECK_PRICE_MICROCCD: z.coerce.bigint().default(10_000_000n), // 10 CCD, above the sponsored transfer fee
   /** Header the hosting proxy sets with the real client IP (e.g. fly-client-ip). Unset: socket address. */
   CLIENT_IP_HEADER: z.string().optional(),
+  /** Base block of the validator's first mark; recovery reads our events from here. Unset: no recovery. */
+  MARKS_FROM_BLOCK: z.coerce.number().int().nonnegative().optional(),
   /** "1" stops new marks; revocations always continue. */
   PAUSE_ISSUANCE: z.enum(["0", "1"]).default("0"),
 });

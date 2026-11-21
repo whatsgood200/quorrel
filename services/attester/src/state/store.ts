@@ -38,6 +38,8 @@ export interface State {
   history: RevocationRecord[]; // bounded, newest last
   seenEvents: string[]; // "txHash:eventIndex", bounded
   lastEventBlock: number;
+  /** Last Base block whose events from our validator were read back by recovery. */
+  marksScannedTo: number;
 }
 
 const empty = (): State => ({
@@ -48,6 +50,7 @@ const empty = (): State => ({
   history: [],
   seenEvents: [],
   lastEventBlock: 0,
+  marksScannedTo: 0,
 });
 
 /**

@@ -11,7 +11,9 @@ import { BaseReader } from "./sources/base.js";
 import { CredentialReader } from "./sources/credential.js";
 import { RegistryClient } from "./sources/registry.js";
 import { DryRunWriter, EthersWriter, type MarkWriter } from "./sources/writer.js";
+import { recoverFromLogs } from "./state/recover.js";
 import { Store } from "./state/store.js";
+import { readOurMarks } from "./sources/markLog.js";
 import { Watcher } from "./watcher.js";
 
 const cfg = loadConfig();
@@ -62,7 +64,6 @@ const deps = {
     baseChainId: cfg.BASE_CHAIN_ID,
     identityRegistry: cfg.ERC8004_IDENTITY,
   },
-  publicUrl: cfg.PUBLIC_URL.replace(/\/$/, ""),
   now: () => new Date(),
 };
 
@@ -73,7 +74,7 @@ const log = (o: Outcome | { note: string }) => {
 };
 const watcher = new Watcher("https://agent-registry-indexer.concordium.com", cfg.CONCORDIUM_NETWORK, store, (t) => reconcile(t, deps), log);
 
-const reportDeps = { base, store, validator: writer.address, publicUrl: deps.publicUrl, chainId: cfg.BASE_CHAIN_ID };
+const reportDeps = { base, store, validator: writer.address, publicUrl: cfg.PUBLIC_URL.replace(/\/$/, ""), chainId: cfg.BASE_CHAIN_ID };
 const facilitatorKey = process.env.CCD_FACILITATOR_KEY;
 startServer({
   port: cfg.PORT,
@@ -132,6 +133,34 @@ async function tick(kind: "poll" | "sweep") {
   }
 }
 
-void tick("poll");
-setInterval(() => void tick("poll"), cfg.POLL_MS);
-setInterval(() => void tick("sweep"), cfg.SWEEP_MS);
+/**
+ * The chain is the source of truth: before any loop runs, read back our own marks from Base so a host with no
+ * persistent disk loses nothing that matters. Loops start only after recovery, so a mark whose card broke while
+ * we were down is still found and revoked.
+ */
+async function recover(): Promise<void> {
+  if (writer.mode !== "live" || cfg.MARKS_FROM_BLOCK === undefined) {
+    console.log(JSON.stringify({ at: new Date().toISOString(), note: "recovery skipped (dry-run or MARKS_FROM_BLOCK unset)" }));
+    return;
+  }
+  const from = Math.max(cfg.MARKS_FROM_BLOCK, store.state.marksScannedTo + 1);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const logs = await readOurMarks(cfg.BASE_RPC_URL, cfg.BASE_CHAIN_ID, cfg.ERC8004_REPUTATION, writer.address, from);
+      const restored = recoverFromLogs(store, cfg.FEEDBACK_TAG, logs.marks, logs.revokes);
+      store.state.marksScannedTo = logs.scannedTo;
+      store.save();
+      console.log(JSON.stringify({ at: new Date().toISOString(), note: "recovered from Base", from, to: logs.scannedTo, ...restored }));
+      return;
+    } catch (e) {
+      health.lastError = `recovery: ${(e as Error).message.slice(0, 200)}`;
+      await new Promise((r) => setTimeout(r, Math.min(60_000, 5_000 * (attempt + 1))));
+    }
+  }
+}
+
+void recover().then(() => {
+  void tick("poll");
+  setInterval(() => void tick("poll"), cfg.POLL_MS);
+  setInterval(() => void tick("sweep"), cfg.SWEEP_MS);
+});
