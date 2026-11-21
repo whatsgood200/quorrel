@@ -26,12 +26,13 @@ services:
         value: "120000"
       - key: PAUSE_ISSUANCE
         value: "0"
-      # Render documents no client-IP header. Start on the socket with diagnostics on, read /diag/headers,
-      # then set CLIENT_IP_SOURCE from that evidence and set DIAG_HEADERS to 0.
+      # Measured 21 Nov via /diag/headers: Render sits behind Cloudflare. A client-set CF-Connecting-IP is rejected
+      # by Cloudflare (error 1000) and True-Client-IP is overwritten, while X-Forwarded-For keeps forged entries on the
+      # left and ends in Render's internal hop. So the rate limit keys on CF-Connecting-IP. Diagnostics off.
       - key: CLIENT_IP_SOURCE
-        value: socket
+        value: header:cf-connecting-ip
       - key: DIAG_HEADERS
-        value: "1"
+        value: "0"
       - key: MARKS_FROM_BLOCK
         sync: false
       - key: QUORREL_VALIDATOR_KEY
