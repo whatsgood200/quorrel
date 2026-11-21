@@ -14,17 +14,18 @@ export interface EvmAgent {
   erc8004Id: number;
   name: string;
   description: string;
-  owner: `0x${string}`;
+  owner: string;
   chainName: "Base Sepolia";
-  chainId: 84532;
+  chainId: number;
 }
 
 export interface ConcordiumSide {
   badge: string; // Base58Check token address
   tokenId: number;
   ownerAccount: string;
-  bindTx: string;
-  registerTx: string;
+  /** Concordium transactions, when known (the attester's evidence pins the agent, not these). */
+  bindTx?: string;
+  registerTx?: string;
 }
 
 export interface BaseMark {
@@ -34,8 +35,9 @@ export interface BaseMark {
 }
 
 export interface Revocation {
-  reason: "owner_revoked" | "key_unbound" | "credential_expired" | "agent_transferred";
-  concordiumTx: string;
+  /** Plain-language reasons the attester recorded, e.g. "agent revoked on Concordium". */
+  reasons: string[];
+  concordiumTx?: string;
   baseTx: string;
   at: string;
 }

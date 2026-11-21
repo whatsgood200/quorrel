@@ -66,6 +66,9 @@ Reviewed: 19 Nov 2026, updated 21 Nov (findings 16 to 19 from live testing), for
 | 18 | Fleet size is under-reported: the MCP caps owner listings at the request limit (max 1,000), and the indexer silently ignores `owner_account=` | medium / medium | **fixed** | Indexer `owner=` total, owner of returned record verified, cross-checked with the chain view when below the cap; disagreement refuses | `test/registry.test.ts` fleetSize cases |
 | 19 | Agent card JSON is attacker-controlled: ambiguous or malformed registrations could mark the wrong ERC-8004 agent | high / high | **fixed** | Strict UTF-8 JSON, exactly one registration on our registry (CAIP-10 exact match), integer id, hash must equal the on-chain metadata hash; the bound key must own that agent on Base | `test/core.test.ts` card and decide attacks |
 | 20 | An owner breaks or swaps the card after being marked, so an attester that looks marks up via the card loses track and never revokes | high / high | **fixed (21 Nov)** | The attester records which ERC-8004 agent it marked per Concordium token and checks that one on Base; a card naming a different agent, or a changed bound key, revokes the old mark first; two Concordium agents cannot mark the same ERC-8004 agent | `reconcile.test.ts`: card broken after marking; switching the card to another agent; a second Concordium agent cannot mark the same ERC-8004 agent |
+| 21 | Attester data rendered by the site could carry a `javascript:` link or a fake hash into an `href` (a compromised or buggy attester becomes a script injection) | high / high | **fixed (21 Nov)** | The web app schema-validates every attester response: https-only links, hex-only hashes, bounded strings, `sample` must be false; anything else is shown as an error, not rendered | `apps/web/src/lib/adapters/live.test.ts`: refuses javascript: link, non-hex hashes, oversized strings |
+| 22 | The paid deep check could be served free (missing or misconfigured payment account, or a handler reachable around the paywall) | high / high | **fixed (21 Nov)** | Route answers 503 unless a payment account is configured; the paywall middleware runs before the handler; payTo and price are fixed server-side; x402 packages pinned to 2.31.0 | `test/api.test.ts`: never served unpaid when not configured; handler never runs when the paywall refuses |
+| 23 | Rate limit evasion by spoofing a client-IP header | medium / low | **mitigated by config** | `CLIENT_IP_HEADER` is used only when the host's proxy overwrites it (Fly `fly-client-ip`); otherwise the socket address is used | `test/api.test.ts` rate limit cases |
 
 ## 5. Accepted by Right
 Right, 19 Nov 2026, in reply to the four open findings: "Accept all four". Scope: the testnet build only; each returns to open before any mainnet deployment.
@@ -75,7 +78,7 @@ Right, 19 Nov 2026, in reply to the four open findings: "Accept all four". Scope
 - Finding 12: ERC-8004 registry upgradeability
 
 ## 6. Test evidence (21 Nov 2026)
-Attester: 93 tests (`pnpm --filter attester test`), including SSRF, card, binding and decision attacks; a live read-only dry run on 7 real linked testnet agents refused each one for a named reason (`npx tsx src/check.ts <tokenId>`).
+Attester: 101 tests; web: 10 tests (`pnpm --filter attester test`), including SSRF, card, binding and decision attacks; a live read-only dry run on 7 real linked testnet agents refused each one for a named reason (`npx tsx src/check.ts <tokenId>`).
 
 ### Contracts (19 Nov)
 `forge test`: 30 passed, 4 fork tests skipped without `RUN_FORK`. `RUN_FORK=true forge test --match-path "test/fork/*"`: 4 passed against the live Base Sepolia registries (IdentityRegistry `0x8004A818…`, ReputationRegistry `0x8004B663…`, v2.0.0).

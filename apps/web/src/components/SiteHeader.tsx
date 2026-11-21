@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useState } from "react";
-import { usingMock } from "@/lib/adapters";
+import { adapterMode, usingMock } from "@/lib/adapters";
 
 const NAV = [
   { href: "/", label: "Check an agent" },
@@ -21,7 +21,9 @@ export function SiteHeader() {
       {usingMock && (
         <div className="sample-banner">
           <div className="wrap">
-            Preview with sample data. No wallet or chain is touched yet; every transaction link is a placeholder.
+            {adapterMode === "live-reads"
+              ? "Agent checks read live from Base Sepolia and Concordium testnet. Wallet steps and the bounty board are simulated until the contracts are deployed."
+              : "Preview with sample data. No wallet or chain is touched yet; every transaction link is a placeholder."}
           </div>
         </div>
       )}

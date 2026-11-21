@@ -13,6 +13,17 @@ export interface MarkRecord {
   markedAt: string;
 }
 
+/** A withdrawn mark, kept so a revoked agent can show when and why. */
+export interface RevocationRecord {
+  tokenId: number;
+  erc8004AgentId: number;
+  evidenceHash: string;
+  markTx: string;
+  revokeTx: string;
+  reasons: string[];
+  at: string;
+}
+
 export interface DayCounters {
   day: string; // YYYY-MM-DD UTC
   marksByOwner: Record<string, number>;
@@ -24,6 +35,7 @@ export interface State {
   marks: Record<string, MarkRecord>;
   evidence: Record<string, Evidence>; // by evidence hash, served at /evidence/<hash>.json
   day: DayCounters;
+  history: RevocationRecord[]; // bounded, newest last
   seenEvents: string[]; // "txHash:eventIndex", bounded
   lastEventBlock: number;
 }
@@ -33,6 +45,7 @@ const empty = (): State => ({
   marks: {},
   evidence: {},
   day: { day: "", marksByOwner: {}, spentWei: "0" },
+  history: [],
   seenEvents: [],
   lastEventBlock: 0,
 });
@@ -45,7 +58,7 @@ export class Store {
   state: State;
 
   constructor(private readonly path: string) {
-    this.state = existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as State) : empty();
+    this.state = existsSync(path) ? { ...empty(), ...(JSON.parse(readFileSync(path, "utf8")) as Partial<State>) } : empty();
   }
 
   save(): void {
@@ -62,6 +75,17 @@ export class Store {
   /** The Concordium token currently holding a mark on this ERC-8004 agent, if any. */
   holderOf(erc8004AgentId: number): MarkRecord | undefined {
     return Object.values(this.state.marks).find((m) => m.erc8004AgentId === erc8004AgentId);
+  }
+
+  recordRevocation(r: RevocationRecord): void {
+    this.state.history.push(r);
+    if (this.state.history.length > 2000) this.state.history.splice(0, this.state.history.length - 2000);
+  }
+
+  /** The latest revocation of a mark on this ERC-8004 agent, if any. */
+  lastRevocationOf(erc8004AgentId: number): RevocationRecord | undefined {
+    for (let i = this.state.history.length - 1; i >= 0; i--) if (this.state.history[i].erc8004AgentId === erc8004AgentId) return this.state.history[i];
+    return undefined;
   }
 
   rememberEvent(key: string): boolean {

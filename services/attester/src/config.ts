@@ -23,6 +23,13 @@ const schema = z.object({
   CAP_MARKS_PER_OWNER_DAILY: z.coerce.number().int().min(0).default(5),
   CAP_DAILY_BUDGET_WEI: z.coerce.bigint().default(20_000_000_000_000_000n), // 0.02 ETH on testnet
   REVOCATION_RESERVE_WEI: z.coerce.bigint().default(2_000_000_000_000_000n), // 0.002 ETH kept for revokes
+  /** Concordium account that sponsors x402 fees; its key comes from CCD_FACILITATOR_KEY (secret). */
+  CCD_FACILITATOR_ADDRESS: z.string().optional(),
+  /** Account that receives deep-check payments; defaults to the facilitator account. */
+  PAY_TO: z.string().optional(),
+  DEEP_CHECK_PRICE_MICROCCD: z.coerce.bigint().default(10_000_000n), // 10 CCD, above the sponsored transfer fee
+  /** Header the hosting proxy sets with the real client IP (e.g. fly-client-ip). Unset: socket address. */
+  CLIENT_IP_HEADER: z.string().optional(),
   /** "1" stops new marks; revocations always continue. */
   PAUSE_ISSUANCE: z.enum(["0", "1"]).default("0"),
 });

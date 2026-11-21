@@ -1,6 +1,6 @@
 import { Contract, JsonRpcProvider } from "ethers";
 
-const IDENTITY_ABI = ["function ownerOf(uint256) view returns (address)"];
+const IDENTITY_ABI = ["function ownerOf(uint256) view returns (address)", "function tokenURI(uint256) view returns (string)"];
 const REPUTATION_ABI = [
   "function getLastIndex(uint256 agentId, address clientAddress) view returns (uint64)",
   "function readFeedback(uint256 agentId, address clientAddress, uint64 feedbackIndex) view returns (int128 value, uint8 valueDecimals, string tag1, string tag2, bool isRevoked)",
@@ -26,6 +26,16 @@ export class BaseReader {
   async ownerOf(agentId: number): Promise<string | null> {
     try {
       return ((await this.identity.ownerOf(agentId)) as string).toLowerCase();
+    } catch (e) {
+      if ((e as { code?: string }).code === "CALL_EXCEPTION") return null;
+      throw e;
+    }
+  }
+
+  /** The ERC-8004 registration file URI of an agent (attacker-controlled content; fetch it with safeGet). */
+  async tokenURI(agentId: number): Promise<string | null> {
+    try {
+      return (await this.identity.tokenURI(agentId)) as string;
     } catch (e) {
       if ((e as { code?: string }).code === "CALL_EXCEPTION") return null;
       throw e;

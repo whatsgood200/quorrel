@@ -91,8 +91,12 @@ function Evidence({ report }: { report: AgentReport }) {
         <dd><code>{report.concordium.badge}</code></dd>
         <dt>Owner account</dt>
         <dd><code>{shortHash(report.concordium.ownerAccount, 8, 6)}</code></dd>
-        <dt>Agent key bound</dt>
-        <dd><a href={explorer.concordiumTx(report.concordium.bindTx)}><code>{shortHash(report.concordium.bindTx)}</code></a></dd>
+        {report.concordium.bindTx && (
+          <>
+            <dt>Agent key bound</dt>
+            <dd><a href={explorer.concordiumTx(report.concordium.bindTx)}><code>{shortHash(report.concordium.bindTx)}</code></a></dd>
+          </>
+        )}
         <dt>Mark written on Base</dt>
         <dd><a href={explorer.baseTx(report.base.feedbackTx)}><code>{shortHash(report.base.feedbackTx)}</code></a>, {dateUtc(report.base.writtenAt)}</dd>
         <dt>Evidence file hash</dt>

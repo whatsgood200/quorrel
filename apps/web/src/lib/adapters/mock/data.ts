@@ -1,4 +1,4 @@
-import type { AgentReport, AtlasStats, BountyJob, EvmAgent } from "../../domain";
+import type { AgentReport, BountyJob, EvmAgent } from "../../domain";
 
 // Deterministic fake hashes so screenshots stay stable. Never shown without the sample banner.
 export function fakeHash(seed: string, prefix = ""): string {
@@ -45,7 +45,7 @@ export function seedReports(): Map<number, AgentReport> {
     concordium: { badge: "Kq7tWz3NvPb1HxRmYc9Ld", tokenId: 1290, ownerAccount: "3whdieGHx43KKRwQYbC5pAUdmWZ61B7yreNRU9i36MtdCvajR8", bindTx: fakeHash("tally-bind"), registerTx: fakeHash("tally-reg") },
     marks: { owner: { fleetSize: 3 }, verifiedBy: DTS, traceable: TRACE, validTo: { yearMonth: "2029-07" } },
     base: { feedbackTx: fakeHash("tally-fb", "0x"), feedbackIndex: 1, writtenAt: "2026-11-12T08:40:00Z" },
-    revocation: { reason: "owner_revoked", concordiumTx: fakeHash("tally-rev"), baseTx: fakeHash("tally-revfb", "0x"), at: "2026-11-17T16:05:00Z" },
+    revocation: { reasons: ["agent revoked on Concordium"], concordiumTx: fakeHash("tally-rev"), baseTx: fakeHash("tally-revfb", "0x"), at: "2026-11-17T16:05:00Z" },
     evidence: { uri: "https://quorrel.vercel.app/evidence/3920.json", sha256: fakeHash("tally-ev") },
     sample: true,
   });
@@ -57,19 +57,6 @@ export function seedReports(): Map<number, AgentReport> {
   for (const a of OPERATOR_AGENTS) m.set(a.erc8004Id, { status: "not_answerable", agent: a, sample: true });
   return m;
 }
-
-export const ATLAS: AtlasStats = {
-  agents: 5176,
-  owners: 114,
-  crossChainLinked: 2464,
-  evmLinked: 596,
-  brokenBadgePct: 15,
-  // First 10,000 entries (blocks up to 39,900,861); the full scan to chain head is pending (rate limited).
-  erc8004FeedbackScanned: 10000,
-  erc8004FeedbackFromConcordium: 0,
-  asOf: "2026-11-21",
-  network: "Concordium mainnet",
-};
 
 export const JOBS: BountyJob[] = [
   { id: 1, title: "Reconcile 40 supplier invoices for October", reward: "0.02 ETH (test)", requiresAnswerable: true },

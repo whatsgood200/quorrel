@@ -8,13 +8,6 @@ const STATUS_LABEL = {
   not_answerable: "No answerable owner",
 } as const;
 
-const REVOKE_REASON = {
-  owner_revoked: "The owner revoked the mark on Concordium.",
-  key_unbound: "The agent key was unbound from the Concordium account.",
-  credential_expired: "The owner's identity credential expired.",
-  agent_transferred: "The agent changed hands, so the old owner no longer answers for it.",
-} as const;
-
 export function Plate({ report }: { report: AgentReport }) {
   const { agent, marks, status } = report;
   const revoked = status === "revoked";
@@ -24,7 +17,7 @@ export function Plate({ report }: { report: AgentReport }) {
         <div>
           <h2 className="plate-name">{agent.name}</h2>
           <p className="plate-sub">
-            {agent.description}. ERC-8004 id {agent.erc8004Id} on {agent.chainName}.
+            {agent.description && `${agent.description.replace(/[.!?]\s*$/, "")}. `}ERC-8004 id {agent.erc8004Id} on {agent.chainName}.
           </p>
         </div>
         <span className={`status status-${status}`}>
@@ -73,23 +66,34 @@ export function Plate({ report }: { report: AgentReport }) {
 
       {revoked && report.revocation && (
         <p className="revoked-note">
-          <strong>Revoked {dateUtc(report.revocation.at)}.</strong> {REVOKE_REASON[report.revocation.reason]} Contracts using
+          <strong>Revoked {dateUtc(report.revocation.at)}.</strong> {sentence(report.revocation.reasons)} Contracts using
           QuorrelGate now refuse this agent.{" "}
-          <a href={explorer.concordiumTx(report.revocation.concordiumTx)}>Revocation on Concordium</a>,{" "}
+          {report.revocation.concordiumTx && (
+            <>
+              <a href={explorer.concordiumTx(report.revocation.concordiumTx)}>Revocation on Concordium</a>,{" "}
+            </>
+          )}
           <a href={explorer.baseTx(report.revocation.baseTx)}>mark withdrawn on Base</a>.
         </p>
       )}
 
       {report.concordium && report.base && (
         <div className="proof">
-          <a href={explorer.concordiumTx(report.concordium.bindTx)}>Key bound on Concordium</a>
-          <a href={explorer.concordiumTx(report.concordium.registerTx)}>Agent registry entry</a>
+          {report.concordium.bindTx && <a href={explorer.concordiumTx(report.concordium.bindTx)}>Key bound on Concordium</a>}
+          {report.concordium.registerTx && <a href={explorer.concordiumTx(report.concordium.registerTx)}>Agent registry entry</a>}
           <a href={explorer.baseTx(report.base.feedbackTx)}>Mark written on Base</a>
           {report.evidence && <a href={report.evidence.uri}>Evidence file and its hash</a>}
         </div>
       )}
     </article>
   );
+}
+
+/** Joins recorded reasons into one sentence: "Agent revoked on Concordium; bound key changed." */
+function sentence(reasons: string[]): string {
+  if (reasons.length === 0) return "The mark was withdrawn.";
+  const text = reasons.join("; ");
+  return text.charAt(0).toUpperCase() + text.slice(1) + ".";
 }
 
 function StatusIcon({ status }: { status: AgentReport["status"] }) {

@@ -2,7 +2,10 @@ import { ConcordiumGRPCNodeClient } from "@concordium/web-sdk/nodejs";
 import { credentials } from "@grpc/grpc-js";
 import { loadConfig } from "./config.js";
 import { gather } from "./gather.js";
-import { startServer, type HealthState } from "./health.js";
+import { buildPaywall } from "./api/payments.js";
+import { buildReport } from "./api/report.js";
+import { startServer, type HealthState } from "./api/server.js";
+import { decide } from "./core/decide.js";
 import { reconcile, type Outcome } from "./reconcile.js";
 import { BaseReader } from "./sources/base.js";
 import { CredentialReader } from "./sources/credential.js";
@@ -30,6 +33,7 @@ const health: HealthState = {
   validator: writer.address,
   issuancePaused: cfg.PAUSE_ISSUANCE === "1",
   balanceLow: false,
+  paymentsConfigured: Boolean(cfg.CCD_FACILITATOR_ADDRESS && process.env.CCD_FACILITATOR_KEY),
   lastPollAt: null,
   lastSweepAt: null,
   lastError: null,
@@ -69,7 +73,46 @@ const log = (o: Outcome | { note: string }) => {
 };
 const watcher = new Watcher("https://agent-registry-indexer.concordium.com", cfg.CONCORDIUM_NETWORK, store, (t) => reconcile(t, deps), log);
 
-startServer(cfg.PORT, () => health, store);
+const reportDeps = { base, store, validator: writer.address, publicUrl: deps.publicUrl, chainId: cfg.BASE_CHAIN_ID };
+const facilitatorKey = process.env.CCD_FACILITATOR_KEY;
+startServer({
+  port: cfg.PORT,
+  health: () => health,
+  store,
+  report: (id) => buildReport(id, reportDeps),
+  // Deep check: the free report plus a fresh, full re-verification against Concordium right now.
+  deepCheck: async (id) => {
+    const report = await buildReport(id, reportDeps);
+    if (!report) return { report: null, live: { note: `no ERC-8004 agent ${id} on Base Sepolia` } };
+    const held = store.holderOf(id);
+    if (!held) return { report, live: { note: "no Concordium agent holds a Quorrel mark on this ERC-8004 agent" } };
+    const facts = await gather(held.tokenId, sources);
+    const block = await deps.blockRef();
+    const decision = decide(facts, true, new Date());
+    return {
+      report,
+      live: {
+        checkedAt: new Date().toISOString(),
+        concordiumBlock: block,
+        stillAnswerable: decision.action === "none" && decision.reasons.includes("already marked"),
+        failingChecks: decision.action === "revoke" ? decision.reasons : [],
+        credential: facts.credential,
+        fleetSize: facts.fleetSize,
+      },
+    };
+  },
+  payment:
+    cfg.CCD_FACILITATOR_ADDRESS && facilitatorKey
+      ? buildPaywall({
+          facilitatorAddress: cfg.CCD_FACILITATOR_ADDRESS,
+          facilitatorKey,
+          payTo: cfg.PAY_TO ?? cfg.CCD_FACILITATOR_ADDRESS,
+          priceMicroCcd: cfg.DEEP_CHECK_PRICE_MICROCCD,
+          grpc: { host: cfg.CONCORDIUM_GRPC_HOST, port: cfg.CONCORDIUM_GRPC_PORT },
+        })
+      : null,
+  clientIpHeader: cfg.CLIENT_IP_HEADER,
+});
 console.log(`attester on :${cfg.PORT}, mode ${writer.mode}, validator ${writer.address}, Concordium ${cfg.CONCORDIUM_NETWORK}, Base ${cfg.BASE_CHAIN_ID}`);
 
 async function tick(kind: "poll" | "sweep") {

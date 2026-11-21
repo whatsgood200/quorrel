@@ -1,7 +1,8 @@
 import type { AgentReport, EvmAgent, IssueProgress } from "../../domain";
 import { fail, ok, type Result } from "../../result";
 import type { QuorrelAdapter } from "../types";
-import { ATLAS, DEMO_OPERATOR_CCD, DEMO_OPERATOR_EVM, JOBS, OPERATOR_AGENTS, fakeHash, seedReports } from "./data";
+import { ATLAS } from "../../measurements";
+import { DEMO_OPERATOR_CCD, DEMO_OPERATOR_EVM, JOBS, OPERATOR_AGENTS, fakeHash, seedReports } from "./data";
 import { delay, readScenario } from "./scenario";
 
 // In-memory state for the session: issuing and revoking change what later screens show.
@@ -149,12 +150,12 @@ export const mockAdapter: QuorrelAdapter = {
       if (r.concordium?.badge === badge) {
         r.status = "revoked";
         r.revocation = {
-          reason: "owner_revoked",
+          reasons: ["agent revoked on Concordium"],
           concordiumTx: fakeHash(`rev-${badge}`),
           baseTx: fakeHash(`revfb-${badge}`, "0x"),
           at: new Date().toISOString(),
         };
-        return ok({ concordiumTx: r.revocation.concordiumTx, baseTx: r.revocation.baseTx });
+        return ok({ concordiumTx: r.revocation.concordiumTx ?? "", baseTx: r.revocation.baseTx });
       }
     }
     return fail("NOT_FOUND", "No Quorrel mark exists for this badge.");

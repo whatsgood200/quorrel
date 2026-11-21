@@ -69,6 +69,15 @@ export async function reconcile(tokenId: number, d: ReconcileDeps): Promise<Outc
     if (d.writer.mode === "dry-run") return { tokenId, action: "would-revoke", erc8004AgentId: held.erc8004AgentId, reasons };
     const r = await d.writer.revoke(held.erc8004AgentId, live.index);
     delete d.store.state.marks[String(tokenId)];
+    d.store.recordRevocation({
+      tokenId,
+      erc8004AgentId: held.erc8004AgentId,
+      evidenceHash: held.evidenceHash,
+      markTx: held.txHash,
+      revokeTx: r.txHash,
+      reasons,
+      at: d.now().toISOString(),
+    });
     d.store.save();
     return { tokenId, action: "revoked", erc8004AgentId: held.erc8004AgentId, txHash: r.txHash, reasons };
   }
