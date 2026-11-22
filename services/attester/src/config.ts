@@ -37,6 +37,13 @@ const schema = z.object({
   CLIENT_IP_SOURCE: z.string().default("socket"),
   /** "1" exposes /diag/headers; turn off once CLIENT_IP_SOURCE is settled. */
   DIAG_HEADERS: z.enum(["0", "1"]).default("0"),
+  // Revoke demo on our own demo agent. The demo account's signing key is read from DEMO_CCD_KEY (a host secret), never from here.
+  DEMO_TOKEN_ID: z.preprocess(blankToUndefined, z.coerce.number().int().nonnegative().optional()),
+  DEMO_ERC8004_ID: z.preprocess(blankToUndefined, z.coerce.number().int().nonnegative().optional()),
+  DEMO_CCD_ACCOUNT: z.preprocess(blankToUndefined, z.string().regex(/^[1-9A-HJ-NP-Za-km-z]{50}$/).optional()),
+  DEMO_EVM_PUBKEY: z.preprocess(blankToUndefined, z.string().regex(/^(0x)?04[0-9a-fA-F]{128}$/).optional()),
+  DEMO_COOLDOWN_MS: z.coerce.number().int().min(60_000).default(5 * 60_000),
+  DEMO_MAX_RUNS_PER_DAY: z.coerce.number().int().min(0).max(20).default(4),
   /** Base block of the validator's first mark; recovery reads our events from here. Unset: no recovery. */
   MARKS_FROM_BLOCK: z.preprocess(blankToUndefined, z.coerce.number().int().positive().optional()),
   /** "1" stops new marks; revocations always continue. */

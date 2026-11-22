@@ -15,6 +15,10 @@ import { recoverFromLogs } from "./state/recover.js";
 import { Store } from "./state/store.js";
 import { readOurMarks } from "./sources/markLog.js";
 import { Watcher } from "./watcher.js";
+import { Contract, JsonRpcProvider } from "ethers";
+import { loadPinnedSchema, sendSetExternalReference, type EvmKeyRef } from "./demo/externalRef.js";
+import { revokeDemo, type RevokeDemo } from "./demo/revokeDemo.js";
+import { keyedLock } from "./lock.js";
 
 const cfg = loadConfig();
 const key = process.env.QUORREL_VALIDATOR_KEY;
@@ -72,7 +76,39 @@ const log = (o: Outcome | { note: string }) => {
   if ("action" in o && o.action === "refused" && o.reasons.includes("no CIS-8 key linked")) return;
   console.log(JSON.stringify({ at: new Date().toISOString(), ...o }));
 };
-const watcher = new Watcher("https://agent-registry-indexer.concordium.com", cfg.CONCORDIUM_NETWORK, store, (t) => reconcile(t, deps), log);
+// One reconcile per Concordium agent at a time, across the poll loop, the sweep and the revoke demo.
+const withLock = keyedLock();
+const reconcileLocked = (t: number) => withLock(t, () => reconcile(t, deps));
+const watcher = new Watcher("https://agent-registry-indexer.concordium.com", cfg.CONCORDIUM_NETWORK, store, reconcileLocked, log);
+
+/** The revoke demo runs only with every demo setting present, a live writer, and the demo key in a host secret. */
+function buildDemo(): RevokeDemo | undefined {
+  const demoKey = process.env.DEMO_CCD_KEY;
+  const { DEMO_TOKEN_ID: tokenId, DEMO_ERC8004_ID: erc8004Id, DEMO_CCD_ACCOUNT: account, DEMO_EVM_PUBKEY: pub } = cfg;
+  if (tokenId === undefined || erc8004Id === undefined || !account || !pub || !demoKey) return undefined;
+  const linkKey: EvmKeyRef = { namespace: `eip155:${cfg.BASE_CHAIN_ID}`, keyType: "secp256k1-uncompressed", publicKeyHex: pub.replace(/^0x/, "").toLowerCase() };
+  let schema: Promise<ArrayBuffer> | null = null;
+  const pinned = () => (schema ??= loadPinnedSchema(node).catch((e) => { schema = null; throw e; }));
+  const gate = cfg.QUORREL_GATE
+    ? new Contract(cfg.QUORREL_GATE, ["function isAnswerable(uint256) view returns (bool)"], new JsonRpcProvider(cfg.BASE_RPC_URL, cfg.BASE_CHAIN_ID))
+    : null;
+  return revokeDemo({
+    tokenId,
+    erc8004Id,
+    unlink: async () => sendSetExternalReference(node, account, demoKey, await pinned(), tokenId, null),
+    relink: async () => sendSetExternalReference(node, account, demoKey, await pinned(), tokenId, linkKey),
+    reconcileNow: () => reconcileLocked(tokenId),
+    gateAnswerable: async () => (gate ? Boolean(await gate.isAnswerable(erc8004Id)) : null),
+    blocked: () =>
+      writer.mode !== "live" ? "the attester is in dry-run, so it writes nothing on Base"
+      : health.issuancePaused ? "issuance is paused"
+      : health.balanceLow ? "the validator's Base Sepolia balance is low; the demo is off until it is topped up"
+      : null,
+    now: () => new Date(),
+    cooldownMs: cfg.DEMO_COOLDOWN_MS,
+    maxRunsPerDay: cfg.DEMO_MAX_RUNS_PER_DAY,
+  });
+}
 
 const reportDeps = { base, store, validator: writer.address, publicUrl: cfg.PUBLIC_URL.replace(/\/$/, ""), chainId: cfg.BASE_CHAIN_ID };
 const facilitatorKey = process.env.CCD_FACILITATOR_KEY;
@@ -113,6 +149,7 @@ startServer({
         })
       : null,
   clientIp: parseClientIpSource(cfg.CLIENT_IP_SOURCE),
+  demo: buildDemo(),
   mcp: {
     publicUrl: cfg.PUBLIC_URL.replace(/\/$/, ""),
     paymentsConfigured: Boolean(cfg.CCD_FACILITATOR_ADDRESS && facilitatorKey),

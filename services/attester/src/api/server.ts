@@ -3,6 +3,7 @@ import { getConnInfo } from "@hono/node-server/conninfo";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { canonicalize } from "../core/evidence.js";
 import type { Store } from "../state/store.js";
+import type { RevokeDemo } from "../demo/revokeDemo.js";
 import { handleMcp, type McpDeps } from "./mcp.js";
 import type { AgentReport } from "./report.js";
 
@@ -28,6 +29,8 @@ export interface ServerDeps {
   payment: MiddlewareHandler | null;
   /** Where the real client IP comes from; see clientIpOf. Default: the socket address. */
   clientIp?: ClientIpSource;
+  /** The judge-facing revoke demo on our own demo agent; absent when its keys are not configured. */
+  demo?: RevokeDemo;
   /** MCP server settings; the endpoint is served at POST /mcp when present. */
   mcp?: Omit<McpDeps, "report" | "marks">;
   /** Echo the proxy's client-IP headers at /diag/headers, to find out which one the host sets. Off in normal running. */
@@ -105,6 +108,7 @@ export function buildApp(d: Omit<ServerDeps, "port">): Hono {
   });
   app.use("*", rateLimit("all", 10, 10_000, ipOf));
   app.use("/v1/deep-check/*", rateLimit("deep", 5, 60_000, ipOf));
+  app.use("/v1/demo/run", rateLimit("demo", 1, 5 * 60_000, ipOf));
 
   app.get("/healthz", (c) => json(c, 200, { status: "ok", ...d.health() }));
 
@@ -177,6 +181,15 @@ export function buildApp(d: Omit<ServerDeps, "port">): Hono {
     });
     app.on(["GET", "DELETE"], "/mcp", (c) => json(c, 405, null, "this MCP endpoint is stateless: POST JSON-RPC only"));
   }
+
+  // Revoke demo: status is public; starting a run is POST only, one per IP per 5 minutes, plus the demo's own
+  // global cooldown and daily cap. It only ever touches our own demo agent.
+  app.get("/v1/demo", (c) => (d.demo ? json(c, 200, { configured: true, ...d.demo.status() }) : json(c, 200, { configured: false })));
+  app.post("/v1/demo/run", (c) => {
+    if (!d.demo) return json(c, 503, null, "the revoke demo is not configured on this attester");
+    const r = d.demo.start();
+    return r.ok ? json(c, 202, r.run) : json(c, r.status, null, r.reason);
+  });
 
   // Paid deep check: re-verifies everything live against Concordium right now. Never served unpaid.
   app.use("/v1/deep-check/:id", async (c, next) => {

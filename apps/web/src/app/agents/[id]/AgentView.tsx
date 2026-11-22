@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { CheckForm } from "@/components/CheckForm";
 import { ErrorNotice, Notice } from "@/components/Notice";
 import { Plate } from "@/components/Plate";
+import { RevokeDemo } from "@/components/RevokeDemo";
 import { useWallets } from "@/components/Wallets";
 import { adapter } from "@/lib/adapters";
 import type { AgentReport } from "@/lib/domain";
@@ -62,6 +63,7 @@ export function AgentView({ query }: { query: string }) {
             {view.report.sample && <p className="small muted" style={{ marginTop: 16 }}>Sample data.</p>}
             <Plate report={view.report} />
             <Evidence report={view.report} />
+            <RevokeDemo erc8004Id={view.report.agent.erc8004Id} onChanged={reload} />
             <OwnerActions report={view.report} onChanged={reload} />
           </>
         )}

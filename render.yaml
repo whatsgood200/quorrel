@@ -41,3 +41,17 @@ services:
         sync: false
       - key: CCD_FACILITATOR_KEY
         sync: false
+      - key: QUORREL_GATE
+        sync: false
+      # Revoke demo on our own demo agent (all five needed; the demo stays off otherwise).
+      # DEMO_CCD_KEY is the demo operator account's signing key: a separate account from the facilitator and the validator.
+      - key: DEMO_TOKEN_ID
+        sync: false
+      - key: DEMO_ERC8004_ID
+        sync: false
+      - key: DEMO_CCD_ACCOUNT
+        sync: false
+      - key: DEMO_EVM_PUBKEY
+        sync: false
+      - key: DEMO_CCD_KEY
+        sync: false
