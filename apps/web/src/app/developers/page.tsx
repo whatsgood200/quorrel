@@ -20,17 +20,28 @@ contract BountyBoard {
     }
 }`;
 
+const ATTESTER = "https://quorrel-attester.onrender.com";
+
 const MCP = `{
   "mcpServers": {
-    "quorrel": { "url": "https://quorrel.vercel.app/mcp" }
+    "quorrel": { "type": "http", "url": "${ATTESTER}/mcp" }
   }
 }`;
 
-const CURL = `curl -i https://quorrel.vercel.app/api/v1/deep-check/4471
+const MCP_CALL = `curl -s ${ATTESTER}/mcp \\
+  -H 'content-type: application/json' \\
+  -H 'accept: application/json, text/event-stream' \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
+       "params":{"name":"check_agent","arguments":{"agent_id":13}}}'`;
+
+const FREE = `curl -s ${ATTESTER}/v1/agents/13
+# {"data":{"status":"not_answerable","agent":{...}},"error":null}`;
+
+const CURL = `curl -i ${ATTESTER}/v1/deep-check/13
 # HTTP 402 Payment Required
 # PAYMENT-REQUIRED: <price in CCD on Concordium testnet>
 # Pay with @x402/concordium, retry with PAYMENT-SIGNATURE,
-# get the full evidence file for the agent.`;
+# get a live re-verification against Concordium.`;
 
 export default function DevelopersPage() {
   return (
@@ -62,13 +73,24 @@ export default function DevelopersPage() {
       <section className="section">
         <h2 className="h2">From an agent, over MCP</h2>
         <pre className="codeblock"><code>{MCP}</code></pre>
-        <p className="small muted" style={{ marginTop: 10 }}>Tools: check_agent (free) and deep_check (paid with x402).</p>
+        <p className="small muted" style={{ marginTop: 10 }}>
+          Tools: check_agent (free verdict), list_marks (free) and deep_check (the x402 terms for a paid live re-check). Read only.
+        </p>
+        <pre className="codeblock" style={{ marginTop: 14 }}><code>{MCP_CALL}</code></pre>
+      </section>
+      <section className="section">
+        <h2 className="h2">Free check over HTTP</h2>
+        <pre className="codeblock"><code>{FREE}</code></pre>
       </section>
       <section className="section">
         <h2 className="h2">Paid deep check, with x402 on Concordium</h2>
         <pre className="codeblock"><code>{CURL}</code></pre>
       </section>
-      <p className="small muted">These endpoints are designed and not live yet; this page shows the planned interface.</p>
+      <p className="small muted">
+        Live now: the MCP server and the free check, on a free host that sleeps when idle (the first call can take a minute).
+        The paid deep check answers 503 until its Concordium payment account is set, and the QuorrelGate address appears here
+        once it is deployed on Base Sepolia.
+      </p>
     </div>
   );
 }

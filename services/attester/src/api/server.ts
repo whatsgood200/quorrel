@@ -3,6 +3,7 @@ import { getConnInfo } from "@hono/node-server/conninfo";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { canonicalize } from "../core/evidence.js";
 import type { Store } from "../state/store.js";
+import { handleMcp, type McpDeps } from "./mcp.js";
 import type { AgentReport } from "./report.js";
 
 export interface HealthState {
@@ -27,6 +28,8 @@ export interface ServerDeps {
   payment: MiddlewareHandler | null;
   /** Where the real client IP comes from; see clientIpOf. Default: the socket address. */
   clientIp?: ClientIpSource;
+  /** MCP server settings; the endpoint is served at POST /mcp when present. */
+  mcp?: Omit<McpDeps, "report" | "marks">;
   /** Echo the proxy's client-IP headers at /diag/headers, to find out which one the host sets. Off in normal running. */
   diagHeaders?: boolean;
 }
@@ -120,16 +123,12 @@ export function buildApp(d: Omit<ServerDeps, "port">): Hono {
     );
   }
 
-  app.get("/marks", (c) =>
-    json(
-      c,
-      200,
-      Object.values(d.store.state.marks).map(({ tokenId, erc8004AgentId, boundKey, txHash, markedAt, evidenceHash }) => ({
-        tokenId, erc8004AgentId, boundKey, txHash, markedAt, evidenceHash,
-        badge: d.store.state.evidence[evidenceHash]?.concordium.badge ?? null,
-      })),
-    ),
-  );
+  const marks = () =>
+    Object.values(d.store.state.marks).map(({ tokenId, erc8004AgentId, boundKey, txHash, markedAt, evidenceHash }) => ({
+      tokenId, erc8004AgentId, boundKey, txHash, markedAt, evidenceHash,
+      badge: d.store.state.evidence[evidenceHash]?.concordium.badge ?? null,
+    }));
+  app.get("/marks", (c) => json(c, 200, marks()));
 
   app.get("/evidence/:file", (c) => {
     const m = /^(0x[0-9a-f]{64})\.json$/.exec(c.req.param("file"));
@@ -146,25 +145,38 @@ export function buildApp(d: Omit<ServerDeps, "port">): Hono {
     return raw && /^[0-9]{1,15}$/.test(raw) ? Number(raw) : null;
   };
 
-  // Free check: live mark state on Base plus our published evidence. Short CDN cache absorbs floods.
+  // Free check: live mark state on Base plus our published evidence. A short cache absorbs floods (shared with MCP).
   const cache = new Map<number, { at: number; body: AgentReport | null }>();
+  const cachedReport = async (id: number): Promise<AgentReport | null> => {
+    const hit = cache.get(id);
+    if (hit && Date.now() - hit.at < 30_000) return hit.body;
+    const body = await d.report(id);
+    if (cache.size > 5000) cache.clear();
+    cache.set(id, { at: Date.now(), body });
+    return body;
+  };
   app.get("/v1/agents/:id", async (c) => {
     const id = agentId(c);
     if (id === null) return json(c, 400, null, "agent id must be a non-negative integer");
-    const hit = cache.get(id);
-    let report = hit && Date.now() - hit.at < 30_000 ? hit.body : undefined;
-    if (report === undefined) {
-      try {
-        report = await d.report(id);
-      } catch (e) {
-        return json(c, 502, null, `could not read Base Sepolia: ${(e as Error).message.slice(0, 120)}`);
-      }
-      if (cache.size > 5000) cache.clear();
-      cache.set(id, { at: Date.now(), body: report });
+    let report: AgentReport | null;
+    try {
+      report = await cachedReport(id);
+    } catch (e) {
+      return json(c, 502, null, `could not read Base Sepolia: ${(e as Error).message.slice(0, 120)}`);
     }
     if (!report) return json(c, 404, null, `no ERC-8004 agent ${id} on Base Sepolia`);
     return json(c, 200, report, null, "public, max-age=15, s-maxage=30");
   });
+
+  // MCP for agents: check_agent, deep_check (x402 terms), list_marks. Read-only; shares the limits above.
+  if (d.mcp) {
+    const mcpDeps: McpDeps = { ...d.mcp, report: cachedReport, marks };
+    app.post("/mcp", async (c) => {
+      if (Number(c.req.header("content-length") ?? 0) > 16_384) return json(c, 413, null, "request too large");
+      return handleMcp(c.req.raw, mcpDeps);
+    });
+    app.on(["GET", "DELETE"], "/mcp", (c) => json(c, 405, null, "this MCP endpoint is stateless: POST JSON-RPC only"));
+  }
 
   // Paid deep check: re-verifies everything live against Concordium right now. Never served unpaid.
   app.use("/v1/deep-check/:id", async (c, next) => {

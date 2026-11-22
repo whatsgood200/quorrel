@@ -30,6 +30,8 @@ const schema = z.object({
   CCD_FACILITATOR_ADDRESS: z.preprocess(blankToUndefined, z.string().min(1).optional()),
   /** Account that receives deep-check payments; defaults to the facilitator account. */
   PAY_TO: z.preprocess(blankToUndefined, z.string().min(1).optional()),
+  /** Deployed QuorrelGate on Base Sepolia, reported to MCP clients once it exists. */
+  QUORREL_GATE: z.preprocess(blankToUndefined, z.string().regex(/^0x[0-9a-fA-F]{40}$/).optional()),
   DEEP_CHECK_PRICE_MICROCCD: z.coerce.bigint().default(10_000_000n), // 10 CCD, above the sponsored transfer fee
   /** socket | xff-rightmost | header:<name>. Pick from /diag/headers evidence on the real host. */
   CLIENT_IP_SOURCE: z.string().default("socket"),

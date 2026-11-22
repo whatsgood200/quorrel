@@ -113,6 +113,12 @@ startServer({
         })
       : null,
   clientIp: parseClientIpSource(cfg.CLIENT_IP_SOURCE),
+  mcp: {
+    publicUrl: cfg.PUBLIC_URL.replace(/\/$/, ""),
+    paymentsConfigured: Boolean(cfg.CCD_FACILITATOR_ADDRESS && facilitatorKey),
+    priceMicroCcd: cfg.DEEP_CHECK_PRICE_MICROCCD,
+    gate: cfg.QUORREL_GATE ?? null,
+  },
   diagHeaders: cfg.DIAG_HEADERS === "1",
 });
 console.log(`attester on :${cfg.PORT}, mode ${writer.mode}, validator ${writer.address}, Concordium ${cfg.CONCORDIUM_NETWORK}, Base ${cfg.BASE_CHAIN_ID}`);
