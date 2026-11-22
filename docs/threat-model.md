@@ -91,3 +91,13 @@ Attester: 113 tests; web: 12 tests (`pnpm --filter attester test`), including SS
 
 ### Contracts (19 Nov)
 `forge test`: 30 passed, 4 fork tests skipped without `RUN_FORK`. `RUN_FORK=true forge test --match-path "test/fork/*"`: 4 passed against the live Base Sepolia registries (IdentityRegistry `0x8004A818…`, ReputationRegistry `0x8004B663…`, v2.0.0).
+
+## 7. Dependency audit (22 Nov 2026, `pnpm audit --prod`)
+
+| Advisory | Severity | Where | Action |
+|---|---|---|---|
+| GHSA-mrhx-c7xc-m3w5: zod up to 4.6.5 can exhaust memory on a large failing array | high | web and attester, direct | **Fixed:** both on zod 4.6.7 (published 12 Oct). Also capped the one array schema without a limit (`apps/web/src/lib/adapters/live.ts`) and replaced the attester's Content-Length check with a byte-counting body limit (16 KB on every route), so a chunked request cannot send an unbounded body. Test: `mcp.test.ts` "refuses an oversized body sent without Content-Length" |
+| GHSA-w5hq-g745-h8pq: uuid v3/v5/v6 buffer bounds | moderate | `@concordium/web-sdk` > uuid | **Not reachable:** the SDK's shipped code never imports uuid. Recheck when the SDK updates |
+| GHSA-rmxm-3fg6-px4f: `@hono/node-server` serveStatic double decoding | moderate | attester | **Not reachable:** the attester serves no static files (`serveStatic` is not used). The fix is a major version (2.x); upgrade after the event |
+
+Web security headers set 22 Nov in `apps/web/next.config.ts`: frame-ancestors none, base-uri self, object-src none, form-action self, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, COOP; HSTS comes from Vercel. A strict script and connect CSP waits until both wallet extensions are tested against it.

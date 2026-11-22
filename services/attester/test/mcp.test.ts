@@ -104,6 +104,26 @@ describe("MCP server", () => {
     expect(big.status).toBe(413);
   });
 
+  it("refuses an oversized body sent without Content-Length (chunked)", async () => {
+    const { a } = app();
+    const chunk = new TextEncoder().encode("x".repeat(4096));
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(ctrl) {
+        if (sent++ < 8) ctrl.enqueue(chunk);
+        else ctrl.close();
+      },
+    });
+    const req = new Request("http://x/mcp", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "x-test-ip": "8.8.8.10" },
+      body,
+      duplex: "half",
+    } as RequestInit);
+    expect(req.headers.get("content-length")).toBeNull();
+    expect((await a.request(req)).status).toBe(413);
+  });
+
   it("shares the per-IP rate limit with the rest of the API", async () => {
     const { a } = app();
     const statuses: number[] = [];

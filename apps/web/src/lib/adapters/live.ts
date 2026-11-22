@@ -41,9 +41,9 @@ const reportSchema = z.object({
   sample: z.literal(false),
 });
 
-const marksSchema = z.array(
-  z.object({ erc8004AgentId: z.number().int().nonnegative(), boundKey: z.string(), badge: z.string().nullable() }).passthrough(),
-);
+const marksSchema = z
+  .array(z.object({ erc8004AgentId: z.number().int().nonnegative(), boundKey: z.string().max(80), badge: z.string().max(64).nullable() }).passthrough())
+  .max(10_000);
 
 const envelope = <T extends z.ZodTypeAny>(data: T) => z.object({ data: data.nullable(), error: z.string().nullable() });
 

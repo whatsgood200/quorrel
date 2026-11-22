@@ -1,6 +1,7 @@
 import { serve, type ServerType } from "@hono/node-server";
 import { getConnInfo } from "@hono/node-server/conninfo";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { canonicalize } from "../core/evidence.js";
 import type { Store } from "../state/store.js";
 import type { RevokeDemo } from "../demo/revokeDemo.js";
@@ -107,6 +108,8 @@ export function buildApp(d: Omit<ServerDeps, "port">): Hono {
     c.header("access-control-expose-headers", "PAYMENT-REQUIRED, PAYMENT-RESPONSE");
   });
   app.use("*", rateLimit("all", 10, 10_000, ipOf));
+  // Counts the bytes actually received, so a chunked request without Content-Length cannot send an unbounded body.
+  app.use("*", bodyLimit({ maxSize: 16 * 1024, onError: (c) => json(c, 413, null, "request too large") }));
   app.use("/v1/deep-check/*", rateLimit("deep", 5, 60_000, ipOf));
   app.use("/v1/demo/run", rateLimit("demo", 1, 5 * 60_000, ipOf));
 
@@ -176,7 +179,6 @@ export function buildApp(d: Omit<ServerDeps, "port">): Hono {
   if (d.mcp) {
     const mcpDeps: McpDeps = { ...d.mcp, report: cachedReport, marks };
     app.post("/mcp", async (c) => {
-      if (Number(c.req.header("content-length") ?? 0) > 16_384) return json(c, 413, null, "request too large");
       return handleMcp(c.req.raw, mcpDeps);
     });
     app.on(["GET", "DELETE"], "/mcp", (c) => json(c, 405, null, "this MCP endpoint is stateless: POST JSON-RPC only"));
