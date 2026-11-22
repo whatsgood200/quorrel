@@ -1,15 +1,17 @@
-<!-- Say every limit before a judge finds it. Plain sentences, no softening. Review at freeze and before submitting. -->
-
 # Limits, stated
 
-What <Product> is not, yet.
+What Quorrel is not, yet (22 Nov 2026).
 
-- **Network.** <Testnet only, test funds with no value. Or: mainnet with a trivial real amount, unaudited.>
-- **Trust.** <Who holds which key and what they could do with it.>
-- **Data.** <Where each number comes from, how often, and what it misses.>
-- **Simulated parts.** <Anything that runs in a simulator, a mock or a single node, and what the production path would be.>
-- **Liquidity and usage.** <Our own accounts and bots, named with their addresses. Outside users: count, or none.>
-- **Scope.** <What is designed but not built.>
-- **Security.** Not audited. <What testing was done: unit, fuzz, invariant, fork, review.>
-- **Dependencies.** <What stops working if a sponsor service or our own server is down.>
-- **Legal.** <Anything not an offer of a financial product, and what was not reviewed by counsel.>
+- **Network.** Concordium testnet and Base Sepolia only. Every token involved is a test token with no value. Nothing is deployed on a mainnet.
+- **Trust in the attester.** Base cannot read Concordium, so one Quorrel validator key reads Concordium and writes the marks on Base. Whoever holds that key could mark an agent that is not answerable, or skip a revocation. What limits this: every mark carries its evidence (inside the mark, hash-checked), so anyone can re-verify it against Concordium; the validator address is fixed in `QuorrelGate` and public. A k-of-n set of attesters, or a zero-knowledge relay, would remove the single key; neither is built (threat-model finding 4, accepted by Right for testnet).
+- **Revocation delay.** The attester polls Concordium every 15 seconds and sweeps every marked agent every 2 minutes. Between a revocation on Concordium and the withdrawn mark on Base there is a window of up to a few minutes (finding 6, accepted for testnet). Selling or transferring the agent on Base voids the mark at once, with no attester involved.
+- **Hosting.** The attester runs on Render's free plan: it sleeps after 15 minutes idle and takes about a minute to wake, and it has no disk. It rebuilds its state from its own marks on Base at every start. The site tells visitors when it is waking.
+- **What a mark says.** A mark says a person verified by a Concordium identity provider stands behind the agent's key, and can be named by a court order with the agreement of the privacy guardians. It does not say the agent behaves well, is safe, or is endorsed. It is not a compliance certificate: Quorrel supports EU AI Act record keeping, it does not make anyone compliant.
+- **Personal data.** Marks and evidence hold no identity attributes. They do link a Concordium account, an Ethereum key, the identity provider, the guardian set and the number of agents the owner runs, publicly and permanently. Operators confirm this before binding (finding 24, accepted).
+- **Standards.** ERC-8004 is a draft, and its registries are upgradeable proxies run by the ERC-8004 team; an upgrade could change what the gate reads (finding 12, accepted; fork tests catch drift). The Concordium Agent Registry contracts are not third-party audited.
+- **Simulated parts.** None in the `live` build. The public site currently runs in `live-reads` mode, where the operator wallet steps are simulated until our contracts are deployed; a banner says so. With `QUORREL_REQUIRE_REAL=1`, which the submission deployment sets, the build refuses any mode except `live`.
+- **Payments.** The paid deep check (x402, CCD on Concordium testnet) runs through our own in-process facilitator, because no public Concordium facilitator exists. It answers 503 until its payment account is configured.
+- **Usage.** Activity so far is our own: our test accounts and our demo agent, listed with addresses in [deployments.md](../deployments.md). Outside users: none yet.
+- **Scope.** Designed but not built: k-of-n attesters, our own ValidationRegistry deployment, a Solana key path, agent-paid issuance over x402.
+- **Security.** Not audited. Tested with unit, fuzz and attack tests on the contracts (30) plus fork tests against the live ERC-8004 registries (4), a full lifecycle rehearsal on a fork, 136 attester tests and 32 web tests, and a written threat model with 29 findings.
+- **Dependencies.** If the Concordium hosted MCP server is down, operators cannot build new bindings in the site (the attester reads chain state through it too). If Base Sepolia's public RPC is down, checks fail with a clear error. If our attester is down, existing marks stay valid on Base and the gate keeps working; new marks and revocations wait.

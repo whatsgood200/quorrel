@@ -1,4 +1,4 @@
-# Quorrel architecture (Phase 1 draft)
+# Quorrel architecture (updated 22 Nov 2026)
 
 ```mermaid
 flowchart LR
@@ -42,12 +42,12 @@ flowchart LR
 ```
 
 ## Components
-- **Web app** (Next.js, Vercel): operator flow, public check pages, Atlas. Every chain call goes through typed adapters in `lib/adapters/*` (mock in Phase 2).
-- **Attester** (Node, long-running on a small VM or Fly/Railway): subscribes to finalized Concordium blocks over gRPC, falls back to indexer polling, and stores a cursor in Postgres. It holds the Base validator key (host secret, never in the repo) and is idempotent: one active mark per (agentId, Concordium token).
-- **Evidence JSON:** Concordium token address, CIS-8 binding tx, owner account, IDP id and name, guardian ids, threshold, validTo, fleet size, card hash, block hash and height. Its SHA-256 goes into `feedbackHash`, so anyone can re-verify against Concordium with our open script.
-- **Contracts:** `QuorrelGate.sol` (library and modifier: answerable if the latest Quorrel feedback with tag `quorrel/answerable` is active and value 100) and `BountyBoard.sol` (demo). Foundry, with fuzz and invariant tests.
-- **Payments:** `@x402/concordium` server, client and facilitator. Deep checks are priced in CCD and fees are sponsored by the facilitator account.
-- **Agent door:** MCP server (`check_agent`, `deep_check`).
+- **Web app** (Next.js 16, Vercel): public check pages, Atlas, the operator flow and the revoke demo panel. Every chain action goes through one typed adapter (`apps/web/src/lib/adapters/`): `mock` for UI review, `live-reads` (checks real, wallet steps simulated), `live` (everything real: MetaMask on Base Sepolia, Concordium Wallet for Web on testnet). Builder transactions from Concordium's MCP server are checked before any wallet prompt (`lib/wallets/registryBuilders.ts`); contract schemas are pinned by module reference. Agent cards are served at `/cards/base-sepolia/<id>.json`, a pure function of the id.
+- **Attester** (Node and Hono, Render free plan, no disk): polls the registry indexer every 15 s and sweeps marked agents every 2 min, reads agents and bindings through the hosted MCP server, credentials over gRPC, and Base over JSON-RPC. It decides (`core/decide.ts`), then writes or revokes the mark (`reconcile.ts`), one reconcile per agent at a time. At start it rebuilds its state from its own marks on Base, so nothing depends on a disk.
+- **Evidence:** canonical JSON (token, badge, owner account, IDP, guardians, threshold, validTo, fleet size, card hash, Concordium block), written inside the mark as a `data:` URI with its SHA-256 as `feedbackHash`. No identity attributes.
+- **Contracts** (Foundry, Base Sepolia): `QuorrelGate` (answerable when the validator's latest mark is live, exact, and issued to the key that still owns the agent) and `BountyBoard` (demo, pays only answerable agents).
+- **Agent doors:** MCP server at `POST /mcp` on the attester (`check_agent`, `list_marks`, `deep_check`); x402 deep check at `/v1/deep-check/:id`, priced in CCD, settled by an in-process facilitator.
+- **Revoke demo:** `POST /v1/demo/run` unlinks and relinks our own demo agent's key on Concordium with a separate demo account, so a visitor watches a revocation cross both chains; spaced by cooldowns and a daily cap.
 
 ## Trust model (stated in the README)
 Quorrel's attester is a trusted relay on testnet. Every mark links to evidence anyone can re-check directly on Concordium. Path to production: k-of-n independent attesters, then a ZK light-client proof of Concordium state verified on Base.

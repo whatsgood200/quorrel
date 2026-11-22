@@ -1,68 +1,67 @@
-<!-- Draft every portal field here before the form opens. Right confirms each field, then pastes. Check the form's real character limits early: some fields are shorter than they look. -->
+# Concordium Trusted Agents Hackathon submission: Quorrel
 
-# <Event> submission: <Product>
+Deadline: Wed 9 Dec 2026, 23:59 UTC. Checkpoint 1: Sun 22 Nov 2026, 23:59 UTC.
+Edits after submitting: unknown; assume allowed until cutoff until the platform shows otherwise. Submit by 8 Dec.
 
-Deadline: <date, time, time zone, and the same moment in Right's local time>.
-Edits after submitting: <allowed until cutoff, or final once sent>.
+Every field below is a draft for Right to confirm before pasting.
 
-## Event class (decides where the hours go)
+## Event class
 
-<!-- Pick one. See AGENTS.md Section 14. -->
-- [ ] Sponsor stack event: scored on a checkable build using the sponsor's tools. Lead with proof.
-- [ ] Accelerator event: scored on the company. Lead with founders, users and money.
-- [ ] 36 hour event: one narrow thing finished end to end, plus two or three sponsor prizes.
-- [ ] Activity scored: real transactions and revenue during the window.
+- [x] Sponsor stack event: scored on a checkable build using Concordium's tools. Lead with proof.
 
-## Portal fields
+## Checkpoint 1 (due 22 Nov, 23:59 UTC)
 
-**Project name:**
-**Tagline (under ten words, states the consequence):**
-**Track:**
-**Live product:** <short production URL>
-**Repository:**
-**Deployed on:** <network, chain id>. Addresses: `deployments.md`.
-**Judge access:** <how to get in with no wallet: sign-in method, test funds, shared test account, funded judge wallets. What needs an invite and how to get one.>
+**Project name:** Quorrel
+**Team:** Righteous Oyewole
+**Short idea (paste as is):**
+Quorrel makes an Ethereum agent answerable to a verified person. An operator binds their ERC-8004 agent's key to their verified Concordium account (CIS-8) and registers it in the Concordium Agent Registry (CIS-8004). Quorrel's attester checks the binding and the owner's identity credential on Concordium, then writes the result into ERC-8004's own Reputation Registry on Base, where any contract can read it through QuorrelGate. Revoking on Concordium removes the mark on Base. 48% of mainnet registry agents already link a key on another chain, but Ethereum cannot read the link today; Quorrel carries it across.
 
-**Description (under 400 words, problem first):**
-<Tagline. Problem in two or three sentences with one measured fact. What it does in three or four. How it was built in three to five points naming sponsor tools and the hardest technical decision. Challenges in two or three sentences. What is next in two or three points.>
+## Final portal fields
 
-**What is new in the window (<dates>):**
-**Pre-existing work:**
-**Team:**
-**AI tools used:**
+**Project name:** Quorrel
+**Tagline:** Ethereum agents that answer to a verified person.
+**Live product:** https://quorrel.vercel.app
+**Repository:** https://github.com/whatsgood200/quorrel (public before submitting)
+**CCDExplorer link:** to come: the operator's CIS-8 binding and CIS-8004 registration on testnet
+**Deployed on:** Concordium testnet (CIS-8004 `<12802,0>`, CIS-8 `<12801,0>`) and Base Sepolia (84532). Addresses: `deployments.md`.
+**Judge access:** no wallet or sign-in. Check any ERC-8004 agent by id; press "Run the revoke demo" on our demo agent to watch a real revocation cross both chains; call the MCP server with the curl in `JUDGES.md`.
 
-## One paragraph per judging criterion
+**Description (draft, about 330 words):**
 
-<!-- Copy the criteria verbatim from EVENT.md. Under each, map to evidence a judge can click. -->
+Quorrel: Ethereum agents that answer to a verified person.
 
-- **<Criterion 1, weight>:** <evidence>
-- **<Criterion 2, weight>:** <evidence>
-- **<Criterion 3, weight>:** <evidence>
+ERC-8004 gives AI agents an identity and a reputation on Ethereum, but anyone can leave feedback, and one study found Sybil-flagged feedback on 81% of valid ERC-8004 service agents. Proofs of personhood show a unique human, not one who can be held to account. Concordium accounts carry exactly that, and 48% of the agents in Concordium's mainnet Agent Registry already link a key on another chain. Ethereum cannot read any of it: none of the first 10,000 ERC-8004 reviews on Base Sepolia mention Concordium.
 
-Also answer these even when the rubric does not name them and the judges are investors:
-- **Who we are and why us:** <founder beat tied to the product>
-- **Traction so far:** <counted users, transactions, money, or documented customer discovery>
-- **Next 30 days:** <three steps>
+Quorrel carries the link across. The operator signs the CIS-8 canonical bytes with their agent's Ethereum key, binds it to their verified account and registers the agent in CIS-8004, all from Concordium Wallet for Web. Quorrel's attester verifies the binding, the registry entry, the agent card and the owner's identity credential on Concordium, then writes four marks into ERC-8004's own Reputation Registry on Base: one verified owner running N agents, the identity provider, k of n guardians who can name the owner with a court order, and the credential's expiry. QuorrelGate lets any Base contract refuse unanswerable agents in one call. Revoke or unlink on Concordium, or sell the agent on Base, and the gate says no.
 
-## Bounty answers
+How it is built:
+- Concordium ID, CIS-8 and CIS-8004 are the source of every mark; the attester mirrors revocations to Base.
+- The hosted Agent Registry MCP server builds the operator's transactions; the site checks each one and the wallet serializes it with the contract's own schema.
+- An x402 deep check, priced in CCD, re-verifies an agent live; an MCP server lets agents ask before they pay or hire.
+- Hardest decision: Base cannot read Concordium, so one attester relays, and every mark carries its evidence inside it so anyone can re-check it.
 
-### <Bounty name> (<sponsor>, <prize>)
+Challenges: the registry indexer omits link fields, so our first survey count was wrong; we re-read every agent from chain state and published the correction.
 
-| Requirement (verbatim) | What we built | Proof |
-|---|---|---|
-| | | |
+Next: k-of-n attesters, then a ZK proof of Concordium state on Base; mainnet registries; outside operators.
 
-Honest caveat, if any: <what did not run before the deadline>.
+**Built in the window (19 Nov to 9 Dec 2026):** everything in the repository.
+**Pre-existing work:** none of ours. Concordium's registry contracts and MCP server, the ERC-8004 registries and the x402 packages are third-party.
+**AI tools used:** AI coding assistance, reviewed and tested by the team.
+
+## Each judging criterion (verbatim, no weights published)
+
+- **"Depth of integration: how meaningfully the project uses Concordium identity, the Agent Registry and agent payments."** Identity credential read for every mark; CIS-8 binding and CIS-8004 registration written by the operator; revocation mirrored to Base; MCP builders used and checked; x402 deep check in CCD. Evidence: `JUDGES.md` sponsor table.
+- **"A credible path to production: a believable route from testnet build to mainnet and real users."** Mainnet registries exist on both sides today. Steps: k-of-n attesters, then a ZK proof of Concordium state on Base (`docs/decisions/002-attester-trust-model.md`). Users: ERC-8004 marketplaces and bounty boards that need a liable counterparty.
+- **"It works: a clear end-to-end demo of the core flow."** Bind, mark, claim, revoke, refused claim, with every transaction linked (`deployments.md`, video).
+- **"Usefulness: a real problem, solved for real people or agents."** One call (`isAnswerable`) or one MCP tool (`check_agent`) before paying or hiring an agent.
 
 ## Videos
 
-Shot lists: [video-shotlist.md](video-shotlist.md).
+Shot list: [video-shotlist.md](video-shotlist.md).
 
 | Video | Limit | Length | Link | Tested in a private window |
 |---|---|---|---|---|
-| Pitch | | | | |
-| Technical demo | | | | |
-| <Bounty> clip | | | | |
+| Demo | 3:00 | target 2:50 | to come | no |
 
 ## Before pressing submit
 

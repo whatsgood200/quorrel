@@ -1,8 +1,6 @@
-<!-- Record every address and transaction the moment it lands. This file feeds README.md, JUDGES.md and the submission form. -->
-
 # Deployments
 
-Concordium Trusted Agents Hackathon (Encode Club), from 19 Nov 2026. Deployer: not yet created (contracts land in Phase 3).
+Concordium Trusted Agents Hackathon (Encode Club), from 19 Nov 2026. Our contracts are not deployed yet; the rows below fill in as each transaction lands.
 
 ## Web app
 
@@ -10,6 +8,8 @@ Concordium Trusted Agents Hackathon (Encode Club), from 19 Nov 2026. Deployer: n
 |---|---|---|
 | Production | https://quorrel.vercel.app | Vercel project `quorrel`, root `apps/web`, auto-deploys from `main` |
 | Health | https://quorrel.vercel.app/api/health | returns `{data:{status:"ok"}}` |
+| Attester API and MCP | https://quorrel-attester.onrender.com | Render free plan from `render.yaml`; `/healthz`, `/v1/agents/:id`, `/mcp`, `/v1/demo` |
+| Agent cards | https://quorrel.vercel.app/cards/base-sepolia/<id>.json | bytes are a pure function of the id |
 
 ## External contracts we use (not ours)
 
@@ -20,34 +20,33 @@ Concordium Trusted Agents Hackathon (Encode Club), from 19 Nov 2026. Deployer: n
 | Base Sepolia (84532) | ERC-8004 IdentityRegistry v2.0.0 | `0x8004A818BFB912233c491871b3d84c89A494BD9e` |
 | Base Sepolia (84532) | ERC-8004 ReputationRegistry v2.0.0 | `0x8004B663056A597Dffe9eCcC1965A193B7388713` |
 
-## <Network> (chain <id>), explorer <url>
+## Base Sepolia (84532), explorer https://base-sepolia.blockscout.com
 
 | Contract | Address | Deploy transaction | Source verified |
 |---|---|---|---|
-| <name> | `<address>` | `<tx>` | <yes or no> |
+| QuorrelGate | to come | to come | to come |
+| BountyBoard | to come | to come | to come |
+
+Accounts (public addresses only): deployer to come; Quorrel validator to come; demo agent owner to come.
 
 ## One full lifecycle on chain
 
-<!-- Run this before submitting. Every step is a clickable transaction. -->
-
-| Step | Transaction |
-|---|---|
-| Create or mint | `<tx>` |
-| Use | `<tx>` |
-| Settle | `<tx>` |
-| Redeem or withdraw | `<tx>` |
-| Replay or bad input | **Refused**: `<tx or test>` |
+| Step | Network | Transaction |
+|---|---|---|
+| Agent key bound (CIS-8 `registerExternalKey`) | Concordium testnet | to come |
+| Agent registered with the linked key (CIS-8004 `register`) | Concordium testnet | to come |
+| Claim refused before the mark (simulated, no transaction sent) | Base Sepolia | shown in the video |
+| Mark written (`giveFeedback`, evidence inside) | Base Sepolia | to come |
+| Claim paid | Base Sepolia | to come |
+| Unlinked or revoked on Concordium | Concordium testnet | to come |
+| Mark withdrawn (`revokeFeedback`) | Base Sepolia | to come |
+| Claim after revocation | Base Sepolia | **Refused**: to come |
+| Stranger forges the tag | Base Sepolia | ignored by the gate: to come |
 
 These are our own transactions made to show the flow. They are not user traction.
 
-## Sponsor integrations
-
-| Sponsor | What | Address, id or transaction |
-|---|---|---|
-| <sponsor> | <market, workflow, feed, index> | `<value>` |
+Fork rehearsal (21 Nov, local Anvil fork of Base Sepolia, not on chain): all nine checks as expected; `contracts/script/rehearse-lifecycle.sh`.
 
 ## Reproduce
 
-```
-<the exact deploy and seed commands, with env names only>
-```
+Steps for the deployer, with an encrypted Foundry keystore: [docs/deploy-contracts.md](docs/deploy-contracts.md). Attester settings: `render.yaml` (secrets are host secrets: `QUORREL_VALIDATOR_KEY`, `CCD_FACILITATOR_KEY`, `DEMO_CCD_KEY`).

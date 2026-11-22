@@ -1,116 +1,173 @@
-<!-- Starter README. Fill every <placeholder>, delete every comment, delete sections that truly do not apply. Order matters: a judge reads top to bottom and stops early. Rules: AGENTS.md Sections 5, 6, 13 and 14. No hype words, no em or en dashes. -->
+# Quorrel
 
-# <Product name>
+**Ethereum agents that answer to a verified person.**
 
-**<One line: what it does for whom, under ten words.>**
+Of 5,176 agents in Concordium's mainnet Agent Registry, 2,464 (48%) link a key on another chain, 596 of them Ethereum keys. Ethereum cannot read that link: none of the first 10,000 ERC-8004 reviews on Base Sepolia mention Concordium (our scans, 21 Nov 2026). Quorrel carries the link across. An operator binds their ERC-8004 agent's key to their verified Concordium identity. Quorrel then writes four marks into ERC-8004's own Reputation Registry on Base, and any Base contract can refuse agents nobody answers for. Revoke on Concordium, and the mark comes off Base.
 
-<Two sentences: the problem with one real number we measured ourselves, then what the product does about it.>
+> Self and World prove a unique human. Quorrel proves an answerable one.
 
 > **Maturity, stated up front.**
-> - Network: <testnet or mainnet, chain id>. Funds: <test or real>.
-> - Real: <contracts, data feeds, integrations that actually run>.
-> - Simulated or partial: <anything that is not the production path, said plainly>.
-> - Limits: see [Security and limitations](#security-and-limitations).
+> - Networks: Concordium testnet and Base Sepolia (84532). Test tokens only.
+> - Real and running: the attester (reads Concordium, writes and revokes marks on Base), the public check pages and API, the MCP server, both operator wallet flows (MetaMask, Concordium Wallet for Web), QuorrelGate and BountyBoard with tests on a fork of the live ERC-8004 registries.
+> - Not yet: our contracts are not deployed on Base Sepolia, so the public site runs agent checks live and simulates the operator's wallet steps (a banner says so). The x402 deep check answers 503 until its payment account is set.
+> - Limits: [docs/limits.md](docs/limits.md).
 
 ## Demo
 
 | | |
 |---|---|
-| Live app (how a judge gets in without a wallet) | <short production URL> |
-| Pitch video (<length>) | <link> |
-| Technical demo (<length>) | <link> |
+| Live app, no wallet needed to check agents | https://quorrel.vercel.app |
+| Attester API and MCP server | https://quorrel-attester.onrender.com (free host: the first call can take a minute) |
+| Pitch video | to come |
+| Technical demo | to come |
 | Judge tour, three minutes | [JUDGES.md](JUDGES.md) |
 | Claims with file and line | [docs/claims.md](docs/claims.md) |
-| Tracks and bounties entered | <track> · <bounty> · <bounty> |
+| Event | Concordium Trusted Agents Hackathon (Encode Club) |
 
-**Team:** <names, one line each>. **AI tools:** <disclose as the rules require>.
+**Team:** Righteous Oyewole. **AI tools:** built with AI coding assistance; every line is reviewed, tested and owned by the team.
 
 ## The problem
 
-<Who has it, how they cope today, why existing options fail. One measured fact or user quote.>
+ERC-8004 gives agents an identity and a reputation on Ethereum, but feedback is open to anyone: one study found Sybil-flagged feedback on 81% of valid ERC-8004 service agents (arXiv 2606.26028). Proofs of personhood such as Self and World show a unique human, not a liable one. Concordium accounts carry exactly that: a verified identity whose owner can be named by a court order with the agreement of privacy guardians, without revealing anything else. Concordium's Agent Registry already lets an agent link its key on another chain. Ethereum contracts just cannot see it.
 
 ## What it does
 
-<Three or four sentences, or one short formula if the product is a rule.>
+1. The operator signs the Concordium key registry's canonical bytes with the agent's Ethereum key and binds it to their verified account (CIS-8).
+2. They register the agent in the Concordium Agent Registry (CIS-8004), linked to that key, with a card naming the ERC-8004 agent.
+3. Quorrel's attester verifies everything from Concordium state (active binding, same account, card hash, identity credential, disclosure threshold, key owns the agent on Base) and writes the mark with `giveFeedback`, evidence inside the mark.
+4. `QuorrelGate.isAnswerable(agentId)` reads it on Base. Unlink or revoke on Concordium, or sell the agent on Base, and the gate says no.
+
+The four marks: **Owner** (one verified person, running N agents), **Verified by** (the identity provider), **Traceable** (k of n guardians and a court order can name the owner), **Valid to** (credential expiry).
 
 ## Claims you can check
 
-<!-- Every row must be falsifiable: a transaction link, a command, or a file and line. No row without proof. -->
-
 | Claim | Check it |
 |---|---|
-| <claim> | <explorer link, or `command`> |
+| Agent checks are live, read from Base Sepolia | `curl -s https://quorrel-attester.onrender.com/v1/agents/13` |
+| The MCP server answers agents | see the `curl` on https://quorrel.vercel.app/developers |
+| The gate ignores a stranger's forged mark, refuses after revocation and after a transfer | `cd contracts && forge test --match-contract QuorrelGate` |
+| Full lifecycle against the real ERC-8004 registries (forked): forged tag ignored, owner self-mark refused, stranger claim refused, double claim refused, claim after revoke refused | `bash contracts/script/rehearse-lifecycle.sh` (with Anvil forking Base Sepolia) |
+| The registry builder's transactions serialize byte for byte under the contracts' own schemas | `pnpm --filter web test` |
+| Every line that enforces a rule | [docs/claims.md](docs/claims.md) |
+
+Base Sepolia lifecycle transactions will be listed here and in [deployments.md](deployments.md) once the contracts are deployed.
 
 ## Traction
 
-<!-- Counted facts only. Label our own transactions as ours. -->
+- Outside users: none yet.
+- Measurements we took: the registry survey above, read from chain state (`scripts/survey/`), with a public correction of our first, wrong count in [docs/ideas.md](docs/ideas.md).
 
-- <users, trades, volume, integrations by other teams>
-- Our own test activity: <count>, labelled as ours.
+**Next 30 days:** deploy and run the full lifecycle on Base Sepolia; mark three outside operators' testnet agents; add a second, independent attester.
 
-**Next 30 days:** <three concrete steps>.
-
-## Remove a sponsor and <Product> stops
+## Remove a sponsor and Quorrel stops
 
 | Remove | What breaks |
 |---|---|
-| <Sponsor tool> | <the function that no longer works> |
-| <Chain> | <why the design needs this chain: one mechanism> |
+| Concordium identity | Nothing to vouch with: the marks are the account's verified credential (IDP, guardians, threshold, expiry) |
+| CIS-8 key registry | No proof that the Ethereum key belongs to the verified account |
+| CIS-8004 Agent Registry | No public, revocable record linking the agent to its owner, and no revocation to mirror |
+| Agent Registry MCP server | The site has no transaction builders for the operator flow; the attester has no registry reads |
+| x402 on Concordium | No paid live re-check for agents that want more than the cached verdict |
+| ERC-8004 on Base | Nowhere Ethereum contracts already look for reputation |
 
-## How it fits each sponsor
+## How it fits the judging criteria
 
-### <Sponsor>: <bounty name>
-
-| Requirement (verbatim) | How we meet it | Proof |
-|---|---|---|
-| <requirement> | <what we built> | <tx, link or clip> |
+| Criterion (verbatim) | How Quorrel meets it |
+|---|---|
+| "Depth of integration: how meaningfully the project uses Concordium identity, the Agent Registry and agent payments." | Identity credential read on chain for every mark; CIS-8 binding and CIS-8004 registration written from the operator's wallet; revocation mirrored; hosted MCP builders used and checked; x402 deep check priced in CCD |
+| "A credible path to production" | Mainnet registry `<10082,0>` and ERC-8004 mainnet registries exist today; the step to production is k-of-n attesters, then a ZK proof of Concordium state on Base ([decision 002](docs/decisions/002-attester-trust-model.md)) |
+| "It works: a clear end-to-end demo of the core flow." | Bind, mark, claim, revoke, refused claim. The revoke half runs for any visitor on our demo agent, with no wallet |
+| "Usefulness: a real problem, solved for real people or agents." | Any Base contract or agent can refuse unanswerable agents with one call or one MCP tool |
 
 ## Deployed contracts
 
-Full list with deploy and demo transactions: [deployments.md](deployments.md).
-
-| Contract | Address | Verified |
+| Contract | Network | Address |
 |---|---|---|
-| <name> | <explorer link> | <yes or no> |
+| CIS-8004 Agent Registry (Concordium's) | Concordium testnet | `<12802,0>` |
+| CIS-8 key registry (Concordium's) | Concordium testnet | `<12801,0>` |
+| ERC-8004 IdentityRegistry (ERC-8004 team's) | Base Sepolia | `0x8004A818BFB912233c491871b3d84c89A494BD9e` |
+| ERC-8004 ReputationRegistry (ERC-8004 team's) | Base Sepolia | `0x8004B663056A597Dffe9eCcC1965A193B7388713` |
+| QuorrelGate, BountyBoard (ours) | Base Sepolia | not deployed yet |
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  user[User] --> app[App]
-  app --> chain[Contracts]
+  subgraph Operator["Operator's browser"]
+    MM["MetaMask<br/>agent key"]
+    CW["Concordium Wallet for Web<br/>verified account"]
+    WEB["quorrel.vercel.app"]
+  end
+  subgraph CCD["Concordium testnet"]
+    CIS8["CIS-8 key registry"]
+    REG["CIS-8004 Agent Registry"]
+    CRED["Account credential"]
+    MCPC["Agent Registry MCP<br/>(Concordium's)"]
+  end
+  subgraph Q["Quorrel attester (Render)"]
+    ATT["watch, verify, mirror"]
+    API["check API, x402 deep check,<br/>MCP server, revoke demo"]
+  end
+  subgraph BASE["Base Sepolia"]
+    REP["ERC-8004 ReputationRegistry"]
+    ID["ERC-8004 IdentityRegistry"]
+    GATE["QuorrelGate, BountyBoard"]
+  end
+  MM -- "signs CIS-8 bytes" --> WEB
+  WEB -- "builders, checked" --> MCPC
+  WEB --> CW
+  CW -- "bind" --> CIS8
+  CW -- "register, linked key" --> REG
+  ATT -- "agent, binding" --> MCPC
+  ATT -- "credential" --> CRED
+  ATT -- "ownerOf" --> ID
+  ATT -- "giveFeedback, revokeFeedback<br/>evidence inside" --> REP
+  GATE -- "validator's latest mark" --> REP
+  GATE -- "owner still the bound key" --> ID
 ```
 
-Key decisions and their tradeoffs: [docs/decisions/](docs/decisions/).
+More: [docs/architecture.md](docs/architecture.md); decisions with tradeoffs in [docs/decisions/](docs/decisions/); threat model with 29 findings in [docs/threat-model.md](docs/threat-model.md).
 
 ## Verification
 
-| Suite | Result (<date>) |
+| Suite | Result (22 Nov 2026) |
 |---|---|
-| <contracts: unit, fuzz, invariant> | <n passed> |
-| <app> | <n passed> |
+| Contracts: unit, fuzz, attack (`forge test`) | 30 passed |
+| Contracts: fork tests on the live ERC-8004 registries (`RUN_FORK=true`) | 4 passed |
+| Lifecycle rehearsal on an Anvil fork | 9 of 9 checks as expected |
+| Attester (`pnpm --filter attester test`) | 136 passed |
+| Web (`pnpm --filter web test`) | 32 passed |
 
-One command runs everything: `<command>`. Not tested: <say what>.
+Not tested yet: the operator flow with real wallets end to end, and the lifecycle on Base Sepolia itself (both wait for the contract deployment).
 
 ## Run it yourself
 
+```bash
+git clone https://github.com/whatsgood200/quorrel && cd quorrel
+pnpm install
+pnpm --filter attester test && pnpm --filter web test
+cd contracts && forge test && cd ..
+# Attester in dry-run (reads everything, writes nothing):
+PORT=8787 pnpm --filter attester exec tsx src/index.ts
+# Site reading through it:
+NEXT_PUBLIC_CHAIN_ADAPTER=live-reads NEXT_PUBLIC_ATTESTER_URL=http://localhost:8787 pnpm --filter web dev
 ```
-<clone, install, env from .env.example, test, start>
-```
+
+Settings are listed in `services/attester/src/config.ts`; secrets (`QUORREL_VALIDATOR_KEY`, `CCD_FACILITATOR_KEY`, `DEMO_CCD_KEY`) are host secrets and never in the repo.
 
 ## Security and limitations
 
 Full list: [docs/limits.md](docs/limits.md).
 
-- Not audited. <What was reviewed and how.>
-- <The largest trust assumption, named plainly.>
-- <What is roadmap and not built.>
+- Not audited. Threat model written before deployment, with an attack test per finding.
+- The largest trust assumption: one attester key writes the marks. Every mark carries evidence anyone can re-check on Concordium.
+- Roadmap, not built: k-of-n attesters, ZK relay, mainnet.
 
 ## Built during the event, and what existed before
 
-- **Built in the window (<dates>):** <list>.
-- **Pre-existing:** <list, or "nothing">.
+- **Built in the window (19 Nov to 9 Dec 2026):** everything in this repository.
+- **Pre-existing, not ours:** Concordium's Agent Registry contracts and hosted MCP server, the ERC-8004 registries, the x402 packages.
 
 ## Licence
 
-<licence>
+MIT, see [LICENSE](LICENSE).

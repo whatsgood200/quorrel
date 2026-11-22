@@ -1,55 +1,33 @@
-<!-- Beat sheets drawn from winning videos (../_research/2026-11-cross-hackathon-study.md, Sections 4 and 6). Write the words first, time them at about 130 words a minute, then record. Finish 10 seconds under the limit. Captions on everything. -->
+# Video shot list: Quorrel
 
-# Video shot lists: <Product>
-
-Limits from the event: pitch <limit>, technical demo <limit>, bounty clips <limit>.
+Limit from the event: one demo video, 3 minutes. Target 2:50, about 360 spoken words. Captions on. Words are a draft; record after the contracts are deployed and the lifecycle has run for real.
 
 ## Recording rules
 
-- Live product only in the demo. No mockups, no slides standing in for the product.
-- Notifications off, no bookmarks bar, browser zoom 125%, one tab per surface opened beforehand.
-- Record more than needed, then cut on taps and clicks, never mid-animation. Keep spoken sentences whole.
-- Never cut between the action and its confirmed result.
-- Upload unlisted or public, then test the link in a private window.
+- Live product only. No mockups, no slides standing in for the product.
+- Notifications off, no bookmarks bar, browser zoom 125%, tabs opened beforehand: the site, MetaMask, Concordium Wallet for Web, CCDExplorer, Base Sepolia explorer.
+- Wake the attester two minutes before recording (open `/healthz`).
+- Never cut between an action and its confirmed result. Upload unlisted, test the link in a private window.
 
-## Pitch, about 2:00
+## Demo, 2:50
 
-<!-- Sponsor stack event: voice over product visuals works. Accelerator event: Right on camera, credentials in the first 20 seconds. -->
-
-| Time | Beat | Words (fill in) | On screen |
+| Time | Beat | Words | On screen |
 |---|---|---|---|
-| 0:00 | A first person problem with a number | | |
-| 0:15 | Why it is not already solved | | |
-| 0:30 | The product in one sentence, then how it works | | |
-| 0:55 | Who it is for, and what it runs on (name the sponsors) | | |
-| 1:10 | Proof it is live: counted facts | | |
-| 1:25 | What is next | | |
-| 1:35 | Who I am and why this design (a scar or a record) | | |
-| 1:50 | One line, then an invitation to try it | | |
+| 0:00 | Problem with our number | "Forty-eight percent of agents in Concordium's registry already link a key on Ethereum or another chain. Ethereum can't see it. Of the first ten thousand ERC-8004 reviews on Base, none mention Concordium." | Atlas page, the 48% and 0 of 10,000 numbers |
+| 0:15 | Why it is not solved | "ERC-8004 feedback is open to anyone, and proofs of personhood show a unique human, not one you can hold to account." | A Base agent page with no marks |
+| 0:25 | The product in one sentence | "Quorrel makes an Ethereum agent answerable to a verified Concordium identity, and lets any Base contract check it in one call." | Landing headline |
+| 0:35 | Refused first | "Here is a bounty board on Base that pays only answerable agents. My bookkeeping agent tries to claim. Refused: QuorrelGate found no mark." | Bounty board, claim refused with the reason |
+| 0:50 | Bind | "I connect MetaMask, which holds the agent's key, and Concordium Wallet. I sign the key registry's bytes with the agent key, then bind it to my verified account on Concordium." | Make answerable flow, MetaMask prompt, Concordium Wallet prompt, finalized |
+| 1:15 | Register | "I register the agent in Concordium's Agent Registry, linked to that key. Every transaction here comes from Concordium's own MCP builders, checked before my wallet opens." | Registry transaction, CCDExplorer link |
+| 1:30 | Mark crosses | "Quorrel's attester reads my identity credential on Concordium and writes four marks into ERC-8004's own Reputation Registry on Base." | Crossing rail, then the agent page with four marks and the Base transaction |
+| 1:50 | Claim succeeds | "Same claim, same board. Paid." | Bounty board, claim confirmed, Base explorer |
+| 2:00 | Make it hostile | "Anyone can post the same tag on Base. The gate ignores it, because only Quorrel's validator counts. And if I sell the agent, the mark is void in the same block." | Forged tag transaction, gate still false; test names on screen |
+| 2:15 | Revoke | "Now I withdraw on Concordium. The mark comes off Base, and the next claim is refused." | Revoke, the red mark, refused claim |
+| 2:30 | Honest limit and agents' door | "Today one attester relays; every mark carries its evidence so anyone can re-check it, and the path is k of n attesters, then a zero-knowledge proof. Agents can ask over MCP, or pay in CCD over x402 for a live re-check." | MCP curl answer; developers page |
+| 2:45 | Close | "Quorrel. Self and World prove a unique human. Quorrel proves an answerable one. Try it at quorrel dot vercel dot app." | Landing page with URL |
 
-Why this chain, in one sentence naming a mechanism: <sentence>.
-
-## Technical demo, under 3:00
-
-| Time | Beat | Words (fill in) | On screen |
-|---|---|---|---|
-| 0:00 | The problem in 20 seconds, for a judge who skipped the pitch | | |
-| 0:20 | What it is, naming the chain and sponsor tools | | |
-| 0:35 | How it works underneath, in three sentences | | |
-| 0:55 | "Let's watch it": the main journey on the live product, ending on the confirmed result and its explorer link | | |
-| 1:40 | "Now make it hostile": bad input refused, replay rejected, stale data blocked | | |
-| 2:05 | A completed lifecycle on chain, then one honest limit | | |
-| 2:25 | The one detail that matters most (usually the sponsor dependency) | | |
-| 2:40 | Close with a dare to try it or break it | | |
-
-## Bounty clip: <bounty>, under <limit>
-
-Must show, per the bounty text: <required items>.
-
-| Time | Clip | Words |
-|---|---|---|
-| | | |
+Why this chain, in one sentence: Concordium accounts carry an identity provider's verification and a guardian-held disclosure key, so a court order can name the owner without anything else being revealed.
 
 ## Cut plan
 
-If the take runs long, trim in this order: <sections that can go>. Never drop: the confirmed result, the hostile segment, the honest limit.
+If the take runs long, trim in this order: the "why not solved" beat, the registry beat (merge into bind), the agents' door. Never drop: the refused claim, the hostile segment, the revocation, the honest limit.
