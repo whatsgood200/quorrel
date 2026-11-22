@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { usingMock } from "@/lib/adapters";
 import { BountyBoard } from "./BountyBoard";
 
 export const metadata = { title: "Bounty board · Quorrel" };
@@ -24,6 +25,6 @@ export default function BountyPage(props: PageProps<"/bounty">) {
 
 async function BoardFromParams({ searchParams }: { searchParams: PageProps<"/bounty">["searchParams"] }) {
   const sp = await searchParams;
-  const agent = typeof sp.agent === "string" && /^\d+$/.test(sp.agent) ? Number(sp.agent) : 4471;
+  const agent = typeof sp.agent === "string" && /^\d+$/.test(sp.agent) ? Number(sp.agent) : usingMock ? 4471 : 13; // 13 is a real Base Sepolia agent
   return <BountyBoard initialAgent={agent} />;
 }

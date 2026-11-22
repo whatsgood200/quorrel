@@ -22,7 +22,7 @@ export default async function Home() {
           agent, from a verified Concordium identity, without naming the person.
         </p>
         <CheckForm />
-        {adapterMode === "live-reads" ? (
+        {adapterMode !== "mock" ? (
           // Real ERC-8004 agents on Base Sepolia, by id: their names are set by third parties and can change.
           <p className="try-list muted">
             Try real agents on Base Sepolia: <Link href="/agents/1">agent 1</Link>

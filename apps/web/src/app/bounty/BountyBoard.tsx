@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ErrorNotice, Notice } from "@/components/Notice";
 import { useWallets } from "@/components/Wallets";
-import { adapter } from "@/lib/adapters";
+import { adapter, usingMock } from "@/lib/adapters";
 import type { BountyJob } from "@/lib/domain";
 import { explorer, shortHash } from "@/lib/format";
 import type { AppError } from "@/lib/result";
@@ -50,8 +50,8 @@ export function BountyBoard({ initialAgent }: { initialAgent: number }) {
         <p className="field-hint">
           {validAgent ? (
             <>
-              Check its marks first: <Link href={`/agents/${agentId.trim()}`}>agent {agentId.trim()}</Link>. Try 4471 before and
-              after making it answerable, or 3920, which was revoked.
+              Check its marks first: <Link href={`/agents/${agentId.trim()}`}>agent {agentId.trim()}</Link>.
+              {usingMock && " Try 4471 before and after making it answerable, or 3920, which was revoked."}
             </>
           ) : (
             "Enter a numeric ERC-8004 agent id."

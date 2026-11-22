@@ -1,0 +1,342 @@
+{
+  "key": {
+    "namespace": "eip155:84532",
+    "key_type": "secp256k1-uncompressed",
+    "public_key_hex": "0444bcea8b449cd8831a341b3145ef2046506725080fab2a2fc73577781a8ada5e87299805b474771f0f672f28e666cc51fe40b48229657f7df7467b1c0cb9f500"
+  },
+  "canonical": {
+    "network": "testnet",
+    "byte_length": 251,
+    "bytes_hex": "4349532d382f76312f63616e6f6e6963616c8398b5fb9b7cf906e453162cbd93517cb729b4833a881c4295a1dda5fa65545b013200000000000000000000000000004221332d34e1694168c2a0c0b3fd0f273809612cb13d000d5c2e00e85f50f7960c0000006569703135353a38343533320c0000006569703135353a383435333216000000736563703235366b312d756e636f6d70726573736564410000000444bcea8b449cd8831a341b3145ef2046506725080fab2a2fc73577781a8ada5e87299805b474771f0f672f28e666cc51fe40b48229657f7df7467b1c0cb9f50016000000657468657265756d2d706572736f6e616c2d7369676e",
+    "contract_address": {
+      "index": 12801,
+      "subindex": 0
+    },
+    "genesis_hash": "4221332d34e1694168c2a0c0b3fd0f273809612cb13d000d5c2e00e85f50f796",
+    "prefix_utf8": "CIS-8/v1/canonical",
+    "next_step": "Wrap these bytes per your proof scheme, sign with the external private key, then pass the signature_hex to build_cis8_register."
+  },
+  "signature": "0xd5f7b8367dec8b5b8b553ea7ff15461a02160c0ed9384bd294ed6bb7a8d9852b572d6a6d80ca3318fb56de6c17371609c4ccbdff7231d53f4fcd7d3c1671f0611c",
+  "cis8Register": {
+    "network": "testnet",
+    "contract_address": {
+      "index": 12801,
+      "subindex": 0
+    },
+    "receive_name": "CIS-8.registerExternalKey",
+    "parameter_json": {
+      "external_key": {
+        "namespace": "eip155:84532",
+        "key_type": "secp256k1-uncompressed",
+        "public_key": [
+          4,
+          68,
+          188,
+          234,
+          139,
+          68,
+          156,
+          216,
+          131,
+          26,
+          52,
+          27,
+          49,
+          69,
+          239,
+          32,
+          70,
+          80,
+          103,
+          37,
+          8,
+          15,
+          171,
+          42,
+          47,
+          199,
+          53,
+          119,
+          120,
+          26,
+          138,
+          218,
+          94,
+          135,
+          41,
+          152,
+          5,
+          180,
+          116,
+          119,
+          31,
+          15,
+          103,
+          47,
+          40,
+          230,
+          102,
+          204,
+          81,
+          254,
+          64,
+          180,
+          130,
+          41,
+          101,
+          127,
+          125,
+          247,
+          70,
+          123,
+          28,
+          12,
+          185,
+          245,
+          0
+        ]
+      },
+      "proof": {
+        "scheme": "ethereum-personal-sign",
+        "signature": [
+          213,
+          247,
+          184,
+          54,
+          125,
+          236,
+          139,
+          91,
+          139,
+          85,
+          62,
+          167,
+          255,
+          21,
+          70,
+          26,
+          2,
+          22,
+          12,
+          14,
+          217,
+          56,
+          75,
+          210,
+          148,
+          237,
+          107,
+          183,
+          168,
+          217,
+          133,
+          43,
+          87,
+          45,
+          106,
+          109,
+          128,
+          202,
+          51,
+          24,
+          251,
+          86,
+          222,
+          108,
+          23,
+          55,
+          22,
+          9,
+          196,
+          204,
+          189,
+          255,
+          114,
+          49,
+          213,
+          63,
+          79,
+          205,
+          125,
+          60,
+          22,
+          113,
+          240,
+          97,
+          28
+        ]
+      },
+      "metadata": []
+    },
+    "parameter_hex": "0c0000006569703135353a383435333216000000736563703235366b312d756e636f6d70726573736564410000000444bcea8b449cd8831a341b3145ef2046506725080fab2a2fc73577781a8ada5e87299805b474771f0f672f28e666cc51fe40b48229657f7df7467b1c0cb9f50016000000657468657265756d2d706572736f6e616c2d7369676e41000000d5f7b8367dec8b5b8b553ea7ff15461a02160c0ed9384bd294ed6bb7a8d9852b572d6a6d80ca3318fb56de6c17371609c4ccbdff7231d53f4fcd7d3c1671f0611c00000000",
+    "suggested_energy": 30000,
+    "sender": "3whdieGHx43KKRwQYbC5pAUdmWZ61B7yreNRU9i36MtdCvajR8",
+    "notes": [
+      "Signature is over the canonical bytes from `build_cis8_canonical_bytes`."
+    ]
+  },
+  "register": {
+    "network": "testnet",
+    "contract_address": {
+      "index": 12802,
+      "subindex": 0
+    },
+    "receive_name": "CIS-8004.register",
+    "parameter_json": {
+      "agent_uri": {
+        "Some": [
+          "https://quorrel.vercel.app/cards/base-sepolia/13.json"
+        ]
+      },
+      "metadata_hash": {
+        "Some": [
+          [
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171,
+            171
+          ]
+        ]
+      },
+      "external_reference": {
+        "Some": [
+          {
+            "contract_address": {
+              "index": 12801,
+              "subindex": 0
+            },
+            "kind": {
+              "Cis8": [
+                {
+                  "namespace": "eip155:84532",
+                  "key_type": "secp256k1-uncompressed",
+                  "public_key": [
+                    4,
+                    68,
+                    188,
+                    234,
+                    139,
+                    68,
+                    156,
+                    216,
+                    131,
+                    26,
+                    52,
+                    27,
+                    49,
+                    69,
+                    239,
+                    32,
+                    70,
+                    80,
+                    103,
+                    37,
+                    8,
+                    15,
+                    171,
+                    42,
+                    47,
+                    199,
+                    53,
+                    119,
+                    120,
+                    26,
+                    138,
+                    218,
+                    94,
+                    135,
+                    41,
+                    152,
+                    5,
+                    180,
+                    116,
+                    119,
+                    31,
+                    15,
+                    103,
+                    47,
+                    40,
+                    230,
+                    102,
+                    204,
+                    81,
+                    254,
+                    64,
+                    180,
+                    130,
+                    41,
+                    101,
+                    127,
+                    125,
+                    247,
+                    70,
+                    123,
+                    28,
+                    12,
+                    185,
+                    245,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "initial_metadata": []
+    },
+    "parameter_hex": "013500000068747470733a2f2f71756f7272656c2e76657263656c2e6170702f63617264732f626173652d7365706f6c69612f31332e6a736f6e01abababababababababababababababababababababababababababababababab0101320000000000000000000000000000000c0000006569703135353a383435333216000000736563703235366b312d756e636f6d70726573736564410000000444bcea8b449cd8831a341b3145ef2046506725080fab2a2fc73577781a8ada5e87299805b474771f0f672f28e666cc51fe40b48229657f7df7467b1c0cb9f50000000000",
+    "suggested_energy": 30000,
+    "sender": "3whdieGHx43KKRwQYbC5pAUdmWZ61B7yreNRU9i36MtdCvajR8"
+  },
+  "revoke": {
+    "network": "testnet",
+    "contract_address": {
+      "index": 12802,
+      "subindex": 0
+    },
+    "receive_name": "CIS-8004.revoke",
+    "parameter_json": {
+      "token_id": "0100000000000000",
+      "reason": {
+        "Some": [
+          "owner withdrew the agent"
+        ]
+      }
+    },
+    "parameter_hex": "08010000000000000001180000006f776e657220776974686472657720746865206167656e74",
+    "suggested_energy": 30000,
+    "sender": "3whdieGHx43KKRwQYbC5pAUdmWZ61B7yreNRU9i36MtdCvajR8",
+    "notes": [
+      "token_id is encoded in CIS-2 TokenIdU64 form: [0x08][8 LE bytes] (9 bytes total). See CIS-8004 v1.1 §4.2.1."
+    ]
+  }
+}
