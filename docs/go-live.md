@@ -14,7 +14,11 @@ From "accounts exist" to "every judge-facing claim is real". Each step says who 
 | F | Hero operator | Concordium testnet | the verified identity in the video | 20,000 test CCD | Concordium Wallet for Web |
 | G | x402 facilitator | Concordium testnet | settles deep-check payments and pays their fees | 20,000 test CCD | Render secrets `CCD_FACILITATOR_ADDRESS`, `CCD_FACILITATOR_KEY` |
 
-Rules: B differs from A (the deploy script refuses otherwise). E and G are separate accounts, and neither is the validator. Concordium accounts E, F and G need identities from "Concordium testnet IP" (create them in the wallet). Base Sepolia ETH: any Base Sepolia faucet.
+Rules: B differs from A (the deploy script refuses otherwise). E and G are separate accounts, and neither is the validator. Concordium accounts E, F and G need identities from "Concordium testnet IP" (create them in the wallet).
+
+Funding:
+- Base Sepolia ETH (about 0.12 in total): faucets listed at https://docs.base.org/base-chain/tools/network-faucets. The Coinbase faucet (https://portal.cdp.coinbase.com/onchain-tools/faucet) gives up to 0.1 ETH per 24 hours; top up from QuickNode (https://faucet.quicknode.com/base/sepolia) or thirdweb (https://thirdweb.com/base-sepolia-testnet). Fund one account, then send the rest from MetaMask.
+- Test CCD: in Concordium Wallet for Web, Accounts > Activity > Request CCD gives 20,000 CCD, **once per account and only before the account receives anything**. Request it first, on every new account.
 
 Send the agent the public addresses of A to G. Nothing else.
 
