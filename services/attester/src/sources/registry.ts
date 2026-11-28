@@ -96,7 +96,8 @@ export class RegistryClient {
     const b = parsed.data;
     if (b.status !== "Active") return null;
     if (b.external_key.namespace !== key.namespace) throw new RegistryError("owner_of_key: answered for another namespace");
-    const ours = compressSecp256k1(key.publicKeyHex);
+    // Our key may itself be linked compressed (02/03 + x); only an uncompressed key needs compressing to compare.
+    const ours = key.keyType === "secp256k1-compressed" ? key.publicKeyHex.toLowerCase().replace(/^0x/, "") : compressSecp256k1(key.publicKeyHex);
     const theirs = b.external_key.public_key_hex.toLowerCase();
     const same = b.external_key.key_type === "secp256k1-compressed" ? theirs === ours : theirs === key.publicKeyHex.toLowerCase();
     if (!same) throw new RegistryError("owner_of_key: answered for a different key");

@@ -42,6 +42,16 @@ describe("ownerOfKey", () => {
     stub(() => binding({ external_key: { namespace: "eip155:1", key_type: "secp256k1-compressed", public_key_hex: COMPRESSED } }));
     await expect(new RegistryClient("testnet").ownerOfKey(KEY)).rejects.toThrow(/namespace/);
   });
+  it("regression (testnet token 1517): a key linked already compressed matches its own compressed answer", async () => {
+    stub(() => binding());
+    const compressedKey = { namespace: "eip155:84532", keyType: "secp256k1-compressed", publicKeyHex: COMPRESSED.toUpperCase() };
+    expect(await new RegistryClient("testnet").ownerOfKey(compressedKey)).toBe(OWNER);
+  });
+  it("attack: a compressed key still refuses an answer for a different point", async () => {
+    stub(() => binding({ external_key: { namespace: "eip155:84532", key_type: "secp256k1-compressed", public_key_hex: "03" + COMPRESSED.slice(2) } }));
+    const compressedKey = { namespace: "eip155:84532", keyType: "secp256k1-compressed", publicKeyHex: COMPRESSED };
+    await expect(new RegistryClient("testnet").ownerOfKey(compressedKey)).rejects.toThrow(/different key/);
+  });
   it("unbound key returns null", async () => {
     stub(() => null);
     expect(await new RegistryClient("testnet").ownerOfKey(KEY)).toBeNull();
