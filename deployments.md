@@ -43,8 +43,8 @@ Accounts (public addresses only, created 28 Nov 2026; ours, test funds):
 | Role | Address | Identity |
 |---|---|---|
 | F, hero operator | [`4puoPPa2RnYJV4GXp5NQtiySnaVzSrPZrLGLByqxWc9cdDZ7Y1`](https://ccdexplorer.io/testnet/account/4puoPPa2RnYJV4GXp5NQtiySnaVzSrPZrLGLByqxWc9cdDZ7Y1) | Concordium testnet IP (0), test identity; 3 guardians, threshold 2, valid to 2036-11; no attributes revealed |
-| E, demo operator | to come | |
-| G, x402 facilitator | to come | |
+| E, demo operator | [`3RVKKrXFsrfXAfLfUR4C1ySvB1bjcHKKnUNLmdCaoqEcbsiHC7`](https://ccdexplorer.io/testnet/account/3RVKKrXFsrfXAfLfUR4C1ySvB1bjcHKKnUNLmdCaoqEcbsiHC7) | Concordium testnet IP (0), same test identity as F; nothing revealed |
+| G, x402 facilitator | [`3SLDGFg8PByP1ZHM3dKB4ySjSJajyNv8F2jsajbs1kSxaoSJDp`](https://ccdexplorer.io/testnet/account/3SLDGFg8PByP1ZHM3dKB4ySjSJajyNv8F2jsajbs1kSxaoSJDp) | Concordium testnet IP (0), same test identity as F; nothing revealed |
 
 ## One full lifecycle on chain
 
