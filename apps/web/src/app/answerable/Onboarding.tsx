@@ -241,7 +241,7 @@ function AgentPicker({ owner, onPick, busy }: { owner: string; onPick: (a: EvmAg
           <label key={a.erc8004Id}>
             <input type="radio" name="agent" checked={chosen === a.erc8004Id} onChange={() => setChosen(a.erc8004Id)} />
             <span>
-              <strong>{a.name}</strong>, id {a.erc8004Id}. <span className="muted">{a.description}.</span>
+              <strong>{a.name}</strong>, id {a.erc8004Id}. {a.description && <span className="muted">{/[.!?…]$/.test(a.description) ? a.description : `${a.description}.`}</span>}
             </span>
           </label>
         ))}
