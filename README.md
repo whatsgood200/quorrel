@@ -9,7 +9,7 @@ Of 5,176 agents in Concordium's mainnet Agent Registry, 2,464 (48%) link a key o
 > **Maturity, stated up front.**
 > - Networks: Concordium testnet and Base Sepolia (84532). Test tokens only.
 > - Real and running: the attester (reads Concordium, writes and revokes marks on Base), the public check pages and API, the MCP server, both operator wallet flows (MetaMask, Concordium Wallet for Web), QuorrelGate and BountyBoard with tests on a fork of the live ERC-8004 registries.
-> - Not yet: our contracts are not deployed on Base Sepolia, so the public site runs agent checks live and simulates the operator's wallet steps (a banner says so). The x402 deep check answers 503 until its payment account is set.
+> - Not yet: our contracts are deployed and verified on Base Sepolia (28 Nov), but the public site still simulates the operator's wallet steps until the attester is switched to live (a banner says so). The x402 deep check answers 503 until its payment account is set.
 > - Limits: [docs/limits.md](docs/limits.md).
 
 ## Demo
@@ -50,7 +50,7 @@ The four marks: **Owner** (one verified person, running N agents), **Verified by
 | The registry builder's transactions serialize byte for byte under the contracts' own schemas | `pnpm --filter web test` |
 | Every line that enforces a rule | [docs/claims.md](docs/claims.md) |
 
-Base Sepolia lifecycle transactions will be listed here and in [deployments.md](deployments.md) once the contracts are deployed.
+Base Sepolia lifecycle transactions will be listed here and in [deployments.md](deployments.md) as they land.
 
 ## Traction
 
@@ -87,7 +87,8 @@ Base Sepolia lifecycle transactions will be listed here and in [deployments.md](
 | CIS-8 key registry (Concordium's) | Concordium testnet | `<12801,0>` |
 | ERC-8004 IdentityRegistry (ERC-8004 team's) | Base Sepolia | `0x8004A818BFB912233c491871b3d84c89A494BD9e` |
 | ERC-8004 ReputationRegistry (ERC-8004 team's) | Base Sepolia | `0x8004B663056A597Dffe9eCcC1965A193B7388713` |
-| QuorrelGate, BountyBoard (ours) | Base Sepolia | not deployed yet |
+| QuorrelGate (ours, verified) | Base Sepolia | [`0xFbDf308A4EC6963BADBC0ae2b0dDA9a205f439ef`](https://base-sepolia.blockscout.com/address/0xFbDf308A4EC6963BADBC0ae2b0dDA9a205f439ef) |
+| BountyBoard (ours, verified) | Base Sepolia | [`0x7D7400DE06DbaC18c3118d92622CA2D9C06d02c4`](https://base-sepolia.blockscout.com/address/0x7D7400DE06DbaC18c3118d92622CA2D9C06d02c4) |
 
 ## Architecture
 

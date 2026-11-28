@@ -1,6 +1,6 @@
 # Deployments
 
-Concordium Trusted Agents Hackathon (Encode Club), from 19 Nov 2026. Our contracts are not deployed yet; the rows below fill in as each transaction lands.
+Concordium Trusted Agents Hackathon (Encode Club), from 19 Nov 2026. Our contracts are deployed on Base Sepolia (28 Nov); the lifecycle rows fill in as each transaction lands.
 
 ## Web app
 
@@ -24,8 +24,10 @@ Concordium Trusted Agents Hackathon (Encode Club), from 19 Nov 2026. Our contrac
 
 | Contract | Address | Deploy transaction | Source verified |
 |---|---|---|---|
-| QuorrelGate | to come | to come | to come |
-| BountyBoard | to come | to come | to come |
+| QuorrelGate | [`0xFbDf308A4EC6963BADBC0ae2b0dDA9a205f439ef`](https://base-sepolia.blockscout.com/address/0xFbDf308A4EC6963BADBC0ae2b0dDA9a205f439ef) | [`0x5c115c44…`](https://base-sepolia.blockscout.com/tx/0x5c115c44227024e7093a99aadb1c4a6d1bb7a2d9275ecd5854f698ddf0d1b029) | yes, Sourcify exact match |
+| BountyBoard | [`0x7D7400DE06DbaC18c3118d92622CA2D9C06d02c4`](https://base-sepolia.blockscout.com/address/0x7D7400DE06DbaC18c3118d92622CA2D9C06d02c4) | [`0xc81facdf…`](https://base-sepolia.blockscout.com/tx/0xc81facdfbdc00cfc637f00d0000ce20f9f9df7e810d5c34c10db1c6fde7317b8) | yes, Sourcify exact match |
+
+Deployed 28 Nov 2026 in block 64,673,261 by A. Checked after deploy: `validator()` is B, `identity()` and `reputation()` are the official ERC-8004 registries, `BountyBoard.gate()` is QuorrelGate.
 
 Accounts (public addresses only, created 28 Nov 2026; ours, test funds):
 

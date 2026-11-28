@@ -42,7 +42,7 @@ You get `"answerable": false` with the reasons. Any MCP client can add `https://
 |---|---|---|
 | Concordium Agent Registry, key registry | Concordium testnet | `<12802,0>`, `<12801,0>` |
 | ERC-8004 Identity and Reputation registries | Base Sepolia (84532) | `0x8004A818…`, `0x8004B663…` |
-| QuorrelGate, BountyBoard (ours) | Base Sepolia | to come |
+| QuorrelGate, BountyBoard (ours, source verified) | Base Sepolia | [`0xFbDf308A…`](https://base-sepolia.blockscout.com/address/0xFbDf308A4EC6963BADBC0ae2b0dDA9a205f439ef), [`0x7D7400DE…`](https://base-sepolia.blockscout.com/address/0x7D7400DE06DbaC18c3118d92622CA2D9C06d02c4) |
 | One full lifecycle: bind, register, mark, claim, revoke, refused claim | both | to come |
 
 All addresses and transactions: [deployments.md](deployments.md).
