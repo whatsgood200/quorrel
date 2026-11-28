@@ -27,7 +27,14 @@ Concordium Trusted Agents Hackathon (Encode Club), from 19 Nov 2026. Our contrac
 | QuorrelGate | to come | to come | to come |
 | BountyBoard | to come | to come | to come |
 
-Accounts (public addresses only): deployer to come; Quorrel validator to come; demo agent owner to come.
+Accounts (public addresses only, created 28 Nov 2026; ours, test funds):
+
+| Role | Address |
+|---|---|
+| A, deployer | [`0x278178122795e15dfb5df6c44d2877f3a098957c`](https://base-sepolia.blockscout.com/address/0x278178122795e15dfb5df6c44d2877f3a098957c) |
+| B, Quorrel validator (the only address whose marks count) | [`0x7c03830f5f883fa3061dc2a6c763f798d0cd6dae`](https://base-sepolia.blockscout.com/address/0x7c03830f5f883fa3061dc2a6c763f798d0cd6dae) |
+| C, demo agent owner | [`0xadc09cc01afa8ef87a91e15bacc69db83935bd81`](https://base-sepolia.blockscout.com/address/0xadc09cc01afa8ef87a91e15bacc69db83935bd81) |
+| D, hero agent owner | [`0xbcf173f4ba94ee1580df55f61e609b355768b4a9`](https://base-sepolia.blockscout.com/address/0xbcf173f4ba94ee1580df55f61e609b355768b4a9) |
 
 ## One full lifecycle on chain
 

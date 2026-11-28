@@ -15,7 +15,7 @@ Keys never pass through the agent: the deployer key lives in an encrypted Foundr
    ```powershell
    $env:VALIDATOR_ADDRESS="0xVALIDATOR"; forge script script/Deploy.s.sol --rpc-url base_sepolia --account quorrel-deployer --sender 0xDEPLOYER --broadcast --verify --verifier blockscout --verifier-url https://base-sepolia.blockscout.com/api/
    ```
-3. Fund the two demo jobs (0.03 ETH in total), using the BountyBoard address printed by step 2:
+3. Fund the two demo jobs (0.015 ETH in total), using the BountyBoard address printed by step 2:
    ```powershell
    $env:BOARD="0xBOARD"; forge script script/PostJobs.s.sol --rpc-url base_sepolia --account quorrel-deployer --sender 0xDEPLOYER --broadcast
    ```
