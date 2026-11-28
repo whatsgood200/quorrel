@@ -38,6 +38,14 @@ Accounts (public addresses only, created 28 Nov 2026; ours, test funds):
 | C, demo agent owner | [`0xadc09cc01afa8ef87a91e15bacc69db83935bd81`](https://base-sepolia.blockscout.com/address/0xadc09cc01afa8ef87a91e15bacc69db83935bd81) |
 | D, hero agent owner | [`0xbcf173f4ba94ee1580df55f61e609b355768b4a9`](https://base-sepolia.blockscout.com/address/0xbcf173f4ba94ee1580df55f61e609b355768b4a9) |
 
+## Concordium testnet accounts (ours, test CCD)
+
+| Role | Address | Identity |
+|---|---|---|
+| F, hero operator | [`4puoPPa2RnYJV4GXp5NQtiySnaVzSrPZrLGLByqxWc9cdDZ7Y1`](https://ccdexplorer.io/testnet/account/4puoPPa2RnYJV4GXp5NQtiySnaVzSrPZrLGLByqxWc9cdDZ7Y1) | Concordium testnet IP (0), test identity; 3 guardians, threshold 2, valid to 2036-11; no attributes revealed |
+| E, demo operator | to come | |
+| G, x402 facilitator | to come | |
+
 ## One full lifecycle on chain
 
 | Step | Network | Transaction |
