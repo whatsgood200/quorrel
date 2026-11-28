@@ -29,6 +29,12 @@ export async function detectWallet(): Promise<Result<WalletApi>> {
 
 export function ccdWalletError(e: unknown, action: string): Result<never> {
   const msg = String((e as { message?: string })?.message ?? e);
+  if (/not whitelisted|not connected|not allowlisted/i.test(msg)) {
+    return fail(
+      "NOT_CONNECTED",
+      "This account is not connected to quorrel.vercel.app in Concordium Wallet. Open the wallet with this account selected, click Connect, then try again.",
+    );
+  }
   if (/another prompt|already open|pending/i.test(msg)) {
     return fail("WALLET_BUSY", "Concordium Wallet already has a request open. Open the wallet from the browser toolbar, approve or close that request, then try again.");
   }
@@ -43,9 +49,11 @@ export async function connect(w: WalletApi): Promise<Result<string>> {
     if (chain && chain.toLowerCase() !== TESTNET_GENESIS) {
       return fail("WRONG_NETWORK", "Concordium Wallet is on another network. Switch it to Testnet and connect again.");
     }
-    const account = (await w.getMostRecentlySelectedAccount()) ?? accounts[0];
-    if (!account) return fail("NO_WALLET", "Concordium Wallet returned no account. Create or unlock a testnet account.");
-    return ok(account);
+    if (!accounts?.length) return fail("NO_WALLET", "Concordium Wallet returned no account. Create or unlock a testnet account.");
+    // Use only an account the user allowed for this site. The wallet's most recently selected account can be one the
+    // site was never connected to, and every transaction from it is refused as "Site is not whitelisted".
+    const selected = await w.getMostRecentlySelectedAccount();
+    return ok(selected && accounts.includes(selected) ? selected : accounts[0]);
   } catch (e) {
     return ccdWalletError(e, "the connection");
   }

@@ -2,6 +2,7 @@
 export type ErrorCode =
   | "NO_WALLET"
   | "WALLET_BUSY"
+  | "NOT_CONNECTED"
   | "USER_REJECTED"
   | "WRONG_NETWORK"
   | "REVERTED"

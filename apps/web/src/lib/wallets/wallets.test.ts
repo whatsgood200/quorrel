@@ -178,3 +178,27 @@ describe("wallet busy errors", () => {
     expect(!r.ok && r.error.code).toBe("USER_REJECTED");
   });
 });
+
+describe("Concordium connect uses only an account the site was allowed", () => {
+  const TESTNET = "4221332d34e1694168c2a0c0b3fd0f273809612cb13d000d5c2e00e85f50f796";
+  const fakeWallet = (allowed: string[], selected: string | undefined) =>
+    ({
+      requestAccounts: async () => allowed,
+      getSelectedChain: async () => TESTNET,
+      getMostRecentlySelectedAccount: async () => selected,
+    }) as unknown as import("@concordium/browser-wallet-api-helpers").WalletApi;
+
+  it("regression: a selected account the site was never connected to is not used", async () => {
+    const { connect } = await import("./concordium");
+    expect(await connect(fakeWallet(["4puoF"], "3RVKKrE"))).toEqual({ ok: true, data: "4puoF" });
+  });
+  it("uses the selected account when it is allowed", async () => {
+    const { connect } = await import("./concordium");
+    expect(await connect(fakeWallet(["4puoF", "3RVKKrE"], "3RVKKrE"))).toEqual({ ok: true, data: "3RVKKrE" });
+  });
+  it("names 'Site is not whitelisted' as an unconnected account", async () => {
+    const { ccdWalletError } = await import("./concordium");
+    const r = ccdWalletError(new Error("Site is not whitelisted"), "the transaction");
+    expect(!r.ok && r.error.code).toBe("NOT_CONNECTED");
+  });
+});
