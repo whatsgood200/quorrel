@@ -1,6 +1,7 @@
 // One result shape for every adapter call, so every screen handles failure the same way.
 export type ErrorCode =
   | "NO_WALLET"
+  | "WALLET_BUSY"
   | "USER_REJECTED"
   | "WRONG_NETWORK"
   | "REVERTED"

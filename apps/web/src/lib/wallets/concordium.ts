@@ -29,6 +29,9 @@ export async function detectWallet(): Promise<Result<WalletApi>> {
 
 export function ccdWalletError(e: unknown, action: string): Result<never> {
   const msg = String((e as { message?: string })?.message ?? e);
+  if (/another prompt|already open|pending/i.test(msg)) {
+    return fail("WALLET_BUSY", "Concordium Wallet already has a request open. Open the wallet from the browser toolbar, approve or close that request, then try again.");
+  }
   if (/reject|denied|cancel/i.test(msg)) return fail("USER_REJECTED", `You declined ${action} in Concordium Wallet.`);
   return fail("NETWORK", `Concordium Wallet could not complete ${action}: ${msg.slice(0, 160)}`);
 }

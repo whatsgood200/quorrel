@@ -14,6 +14,7 @@ export function Notice({ kind = "info", title, children }: { kind?: Kind; title?
 
 const TITLES: Record<AppError["code"], string> = {
   NO_WALLET: "Wallet not found",
+  WALLET_BUSY: "Your wallet is waiting for you",
   USER_REJECTED: "Request declined",
   WRONG_NETWORK: "Wrong network",
   REVERTED: "Transaction refused",

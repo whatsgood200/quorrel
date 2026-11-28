@@ -165,3 +165,16 @@ describe("agent card", () => {
     }
   });
 });
+
+describe("wallet busy errors", () => {
+  it("names a waiting prompt in either wallet instead of a network failure", async () => {
+    const { ccdWalletError } = await import("./concordium");
+    const { walletError } = await import("./evm");
+    const c = ccdWalletError(new Error("Another prompt is already open"), "the connection");
+    const m = walletError({ code: -32002, message: "Request of type 'wallet_requestPermissions' already pending" }, "the connection");
+    expect(!c.ok && c.error.code).toBe("WALLET_BUSY");
+    expect(!m.ok && m.error.code).toBe("WALLET_BUSY");
+    const r = ccdWalletError(new Error("User rejected the request"), "the transaction");
+    expect(!r.ok && r.error.code).toBe("USER_REJECTED");
+  });
+});

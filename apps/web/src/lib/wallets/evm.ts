@@ -27,6 +27,8 @@ export function injectedEthereum(): Eip1193 | null {
 export function walletError(e: unknown, action: string): Result<never> {
   const code = (e as { code?: number })?.code;
   if (code === 4001) return fail("USER_REJECTED", `You declined ${action} in your wallet.`);
+  // -32002: the wallet already has a request of this kind waiting for the user.
+  if (code === -32002) return fail("WALLET_BUSY", "MetaMask already has a request open. Open MetaMask from the browser toolbar, approve or close it, then try again.");
   const msg = String((e as { message?: string })?.message ?? e).slice(0, 160);
   return fail("NETWORK", `Your wallet could not complete ${action}: ${msg}`);
 }
