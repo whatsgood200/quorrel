@@ -38,6 +38,13 @@ Accounts (public addresses only, created 28 Nov 2026; ours, test funds):
 | C, demo agent owner | [`0xadc09cc01afa8ef87a91e15bacc69db83935bd81`](https://base-sepolia.blockscout.com/address/0xadc09cc01afa8ef87a91e15bacc69db83935bd81) |
 | D, hero agent owner | [`0xbcf173f4ba94ee1580df55f61e609b355768b4a9`](https://base-sepolia.blockscout.com/address/0xbcf173f4ba94ee1580df55f61e609b355768b4a9) |
 
+## Our ERC-8004 agents on Base Sepolia
+
+| Agent | Id | Owner | Created |
+|---|---|---|---|
+| Tallyfin bookkeeping agent (hero, in the video) | [10960](https://quorrel.vercel.app/agents/10960) | D | [`0xb56453c6…`](https://base-sepolia.blockscout.com/tx/0xb56453c61db5518d1cc414968f23ec8677976eb863b04718948be3b830923614), block 64,860,170 |
+| Quorrel demo agent (revoke demo) | [10961](https://quorrel.vercel.app/agents/10961) | C | [`0xa22e1516…`](https://base-sepolia.blockscout.com/tx/0xa22e1516a2e6bedf3741fb8afdef20cc1606406cfb4dd32be4a889bd9c059d7e), block 64,860,304 |
+
 ## Concordium testnet accounts (ours, test CCD)
 
 | Role | Address | Identity |

@@ -16,7 +16,7 @@ The attester runs on a free host that sleeps when idle. If the first check says 
 
 *Available once our contracts are deployed; until then this section says "to come" on the demo agent's page.*
 
-1. Open the demo agent: https://quorrel.vercel.app/agents/DEMO_ID (it shows **Answerable** and four marks: Owner, Verified by, Traceable, Valid to).
+1. Open the demo agent: https://quorrel.vercel.app/agents/10961 (it shows **Answerable** and four marks: Owner, Verified by, Traceable, Valid to).
 2. Press **Run the revoke demo**. With our demo keys, the owner unlinks the agent's key on Concordium. Each step appears with its transaction: **Quorrel withdraws the mark on Base**, then **QuorrelGate now refuses the agent**, then the key is linked again and a fresh mark is written.
 3. While the mark is off, open the **Bounty board** with the demo agent: the claim is refused by the contract, naming QuorrelGate.
 
