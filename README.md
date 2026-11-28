@@ -9,7 +9,8 @@ Of 5,176 agents in Concordium's mainnet Agent Registry, 2,464 (48%) link a key o
 > **Maturity, stated up front.**
 > - Networks: Concordium testnet and Base Sepolia (84532). Test tokens only.
 > - Real and running: the attester (reads Concordium, writes and revokes marks on Base), the public check pages and API, the MCP server, both operator wallet flows (MetaMask, Concordium Wallet for Web), QuorrelGate and BountyBoard with tests on a fork of the live ERC-8004 registries.
-> - Not yet: our contracts are deployed and verified on Base Sepolia (28 Nov), but the public site still simulates the operator's wallet steps until the attester is switched to live (a banner says so). The x402 deep check answers 503 until its payment account is set.
+> - Live since 28 Nov: contracts deployed and verified on Base Sepolia, the attester writing marks with validator `0x7c03…6dae`, and the site running every step for real (no simulated parts).
+- Not yet: the full lifecycle with our own agents is still to run. The x402 deep check answers 503 until its payment account is set.
 > - Limits: [docs/limits.md](docs/limits.md).
 
 ## Demo
