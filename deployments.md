@@ -67,6 +67,15 @@ Accounts (public addresses only, created 28 Nov 2026; ours, test funds):
 | Claim after revocation | Base Sepolia | **Refused**: to come |
 | Stranger forges the tag | Base Sepolia | ignored by the gate: to come |
 
+### Rehearsal on the demo agent (28 Nov 2026)
+
+| Step | Network | Proof |
+|---|---|---|
+| C's key bound to E (CIS-8, status Active) | Concordium testnet | E's transactions: [ccdexplorer](https://ccdexplorer.io/testnet/account/3RVKKrXFsrfXAfLfUR4C1ySvB1bjcHKKnUNLmdCaoqEcbsiHC7) |
+| Demo agent registered: token 1561, badge `JyP9UMnid3x7mKFDLRFZ2`, card `/cards/base-sepolia/10961.json` | Concordium testnet | registered 2026-11-28 20:00:03 UTC |
+| Mark written on agent 10961 (`giveFeedback`, evidence inside, hash `0xc67c4f73…`) | Base Sepolia | [`0x169e71ea…`](https://base-sepolia.blockscout.com/tx/0x169e71eab4dec09bdf5a9ccd30ac8e9c2f5ed01f4a9435dd8f7d2f1c4b456c45), 2026-11-28 20:00:15 UTC, 12 s after registration |
+| `QuorrelGate.isAnswerable(10961)` | Base Sepolia | `true` (read 29 Nov); `isAnswerable(10960)` = `false` before Tallyfin is bound |
+
 These are our own transactions made to show the flow. They are not user traction.
 
 Fork rehearsal (21 Nov, local Anvil fork of Base Sepolia, not on chain): all nine checks as expected; `contracts/script/rehearse-lifecycle.sh`.
