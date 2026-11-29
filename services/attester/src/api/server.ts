@@ -23,6 +23,8 @@ export interface HealthState {
 
 export interface ServerDeps {
   port: number;
+  /** The public origin, e.g. https://quorrel-attester.onrender.com. Requests for its host are seen with its scheme. */
+  publicOrigin?: string;
   health: () => HealthState;
   store: Store;
   report: (erc8004Id: number) => Promise<AgentReport | null>;
@@ -233,6 +235,28 @@ export function buildApp(d: Omit<ServerDeps, "port">): Hono {
   return app;
 }
 
+/**
+ * The host's proxy ends TLS, so the app sees "http://" even though every client used "https://". Requests for our own
+ * public host are given the public scheme, so self-links and the x402 payment terms name the URL clients really call.
+ * Other hosts (local calls, health probes) are left alone.
+ */
+export function withPublicOrigin<E>(fetch: (req: Request, env: E) => Response | Promise<Response>, origin?: string) {
+  if (!origin) return fetch;
+  const pub = new URL(origin);
+  return (req: Request, env: E) => {
+    const u = new URL(req.url);
+    if (u.host !== pub.host || u.protocol === pub.protocol) return fetch(req, env);
+    u.protocol = pub.protocol;
+    const init: RequestInit & { duplex?: "half" } = { method: req.method, headers: req.headers, signal: req.signal };
+    if (req.body) {
+      init.body = req.body;
+      init.duplex = "half";
+    }
+    return fetch(new Request(u.toString(), init), env);
+  };
+}
+
 export function startServer(d: ServerDeps): ServerType {
-  return serve({ fetch: buildApp(d).fetch, port: d.port });
+  const app = buildApp(d);
+  return serve({ fetch: withPublicOrigin(app.fetch, d.publicOrigin), port: d.port });
 }

@@ -155,3 +155,26 @@ describe("registration text", () => {
     expect((await readRegistration(null)).name).toBe("Unnamed agent");
   });
 });
+
+describe("withPublicOrigin", () => {
+  it("gives requests for our public host the public scheme, and leaves other hosts alone", async () => {
+    const { withPublicOrigin } = await import("../src/api/server.js");
+    const seen: string[] = [];
+    const f = withPublicOrigin(async (req: Request) => (seen.push(req.url), new Response("ok")), "https://quorrel-attester.onrender.com");
+    await f(new Request("http://quorrel-attester.onrender.com/v1/deep-check/1"), {});
+    await f(new Request("http://localhost:8787/healthz"), {});
+    await f(new Request("https://quorrel-attester.onrender.com/marks"), {});
+    expect(seen).toEqual([
+      "https://quorrel-attester.onrender.com/v1/deep-check/1",
+      "http://localhost:8787/healthz",
+      "https://quorrel-attester.onrender.com/marks",
+    ]);
+  });
+  it("keeps the method and body of a rewritten POST", async () => {
+    const { withPublicOrigin } = await import("../src/api/server.js");
+    let got = "";
+    const f = withPublicOrigin(async (req: Request) => ((got = `${req.method} ${req.url} ${await req.text()}`), new Response("ok")), "https://att.example");
+    await f(new Request("http://att.example/mcp", { method: "POST", body: '{"a":1}' }), {});
+    expect(got).toBe('POST https://att.example/mcp {"a":1}');
+  });
+});

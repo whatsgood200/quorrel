@@ -116,6 +116,7 @@ const reportDeps = { base, store, validator: writer.address, publicUrl: cfg.PUBL
 const facilitatorKey = process.env.CCD_FACILITATOR_KEY;
 startServer({
   port: cfg.PORT,
+  publicOrigin: cfg.PUBLIC_URL,
   health: () => health,
   store,
   report: (id) => buildReport(id, reportDeps),
