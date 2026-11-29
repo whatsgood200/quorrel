@@ -76,6 +76,12 @@ Accounts (public addresses only, created 28 Nov 2026; ours, test funds):
 | Mark written on agent 10961 (`giveFeedback`, evidence inside, hash `0xc67c4f73…`) | Base Sepolia | [`0x169e71ea…`](https://base-sepolia.blockscout.com/tx/0x169e71eab4dec09bdf5a9ccd30ac8e9c2f5ed01f4a9435dd8f7d2f1c4b456c45), 2026-11-28 20:00:15 UTC, 12 s after registration |
 | `QuorrelGate.isAnswerable(10961)` | Base Sepolia | `true` (read 29 Nov); `isAnswerable(10960)` = `false` before Tallyfin is bound |
 
+### Paid deep check over x402 (29 Nov 2026)
+
+- Live terms (from the `PAYMENT-REQUIRED` header of an unpaid call): 10 CCD to G (`3SLDGF…`) on `ccd:4221332d…` (Concordium testnet), fee paid by G as sponsor, resource `https://quorrel-attester.onrender.com/v1/deep-check/<id>`.
+- Hostile test: a payment for E's address signed with a random key was refused with `invalid_sender_signature`; nothing was served or settled (`services/attester/scripts/pay-deep-check.ts`).
+- Real paid check: to come.
+
 ### Revoke demo, first run (29 Nov 2026, 04:49 UTC, run 1)
 
 | Step | Network | Transaction |
