@@ -1,27 +1,47 @@
 // Pays for one Quorrel deep check over x402, in CCD on Concordium testnet, and prints the result.
 // The payer's key is read from a file on this machine and is never printed. Run from services/attester:
 //
-//   pnpm exec tsx scripts/pay-deep-check.ts <payer account address> <path to the wallet's exported key file> [agent id]
+//   pnpm exec tsx scripts/pay-deep-check.ts <payer account address> [agent id]
 //
-// The key file can be Concordium Wallet for Web's export (the first "signKey" in it is used) or a file holding just the
-// 64-character hex sign key. The payer pays 10 CCD to Quorrel's payment account; Quorrel's facilitator pays the fee.
+// It then asks for the payer's 64-character hex private key at a hidden prompt (nothing is echoed, saved or printed).
+// Optionally pass --key-file <path> instead: Concordium Wallet for Web's export (its first "signKey") or a file holding
+// just the hex key. The payer pays 10 CCD to Quorrel's payment account; Quorrel's facilitator pays the fee.
 import { readFileSync } from "node:fs";
+import { createInterface } from "node:readline";
 import { AccountAddress, buildBasicAccountSigner } from "@concordium/web-sdk";
 import { CONCORDIUM_TESTNET_CAIP2 } from "@x402/concordium";
 import { ExactConcordiumScheme } from "@x402/concordium/exact/client";
 import { x402Client, x402HTTPClient } from "@x402/core/client";
 
-const [account, keyFile, agentArg] = process.argv.slice(2);
-if (!account || !keyFile) {
-  console.error("usage: pnpm exec tsx scripts/pay-deep-check.ts <payer account> <key file> [agent id]");
+const args = process.argv.slice(2);
+const fileFlag = args.indexOf("--key-file");
+const keyFile = fileFlag >= 0 ? args.splice(fileFlag, 2)[1] : undefined;
+const [account, agentArg] = args;
+if (!account) {
+  console.error("usage: pnpm exec tsx scripts/pay-deep-check.ts <payer account> [agent id] [--key-file <path>]");
   process.exit(1);
 }
 const agent = agentArg ?? "10961";
 if (!/^[0-9]{1,15}$/.test(agent)) throw new Error("agent id must be a number");
 
-const raw = readFileSync(keyFile, "utf8").trim();
+/** Reads a line without echoing it, like a password prompt. */
+function askHidden(question: string): Promise<string> {
+  return new Promise((resolve) => {
+    const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    const out = rl as unknown as { _writeToOutput: (s: string) => void; output: NodeJS.WriteStream };
+    process.stdout.write(question);
+    out._writeToOutput = () => {};
+    rl.question("", (answer) => {
+      rl.close();
+      process.stdout.write("\n");
+      resolve(answer);
+    });
+  });
+}
+
+const raw = (keyFile ? readFileSync(keyFile, "utf8") : await askHidden("Payer's private key (hidden, not saved): ")).trim().replace(/^0x/, "");
 const signKey = /^[0-9a-fA-F]{64}$/.test(raw) ? raw : /"signKey"\s*:\s*"([0-9a-fA-F]{64})"/.exec(raw)?.[1];
-if (!signKey) throw new Error('no 64-character "signKey" found in the key file');
+if (!signKey) throw new Error(`that is not a 64-character hex key (got ${raw.length} characters); the key itself is not shown`);
 
 // x402 clients only pay default assets unless told otherwise; on Concordium the default is USDR, so CCD is allowed
 // explicitly here, capped at exactly the deep-check price (10 CCD = 10,000,000 micro-CCD). It can never pay more.
