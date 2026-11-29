@@ -21,7 +21,7 @@ Quorrel makes an Ethereum agent answerable to a verified person. An operator bin
 - Project **Quorrel** created on the Encode platform 29 Nov (Checkpoint 1, due 22 Nov, was missed; the platform still let us create it).
 - The final checkpoint ("Checkpoint 2/2: Final Submissions", deadline Thu 10 Dec 00:59 GMT+1 = 9 Dec 23:59 UTC) asks for exactly these fields: **Description · Code · Demo Video · Testnet link · Which Concordium components does your project use? · Your path to mainnet · Slides · Live Demo**. Submit with the "Submit Now" button only when every field is final and Right has confirmed it.
 - Still to produce: Slides (a short deck), the Demo Video.
-- To check before submitting: Workshop 4 mentions "What the CertiK audit established about the contracts underneath"; our README and limits say the Concordium registry contracts are not third-party audited.
+- Checked 29 Nov: CertiK's grey-box audit (Dec 2025 to May 2026, report 15 May 2026, 13 findings: 10 fixed, 3 acknowledged) covered the Concordium chain and node. Neither Concordium's article (https://www.concordium.com/article/security-for-the-agentic-economy-what-the-certik-audit-proved) nor CertiK's profile (https://skynet.certik.com/projects/concordium) mentions the Agent Registry contracts. README and limits now say exactly that.
 
 ## Final portal fields
 

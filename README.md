@@ -161,7 +161,7 @@ Settings are listed in `services/attester/src/config.ts`; secrets (`QUORREL_VALI
 
 Full list: [docs/limits.md](docs/limits.md).
 
-- Not audited. Threat model written before deployment, with an attack test per finding.
+- Quorrel's own code is not audited. Threat model written before deployment, with an attack test per finding. Concordium's chain was audited by CertiK (grey-box, report 15 May 2026); the Agent Registry contracts are not in that audit's published scope.
 - The largest trust assumption: one attester key writes the marks. Every mark carries evidence anyone can re-check on Concordium.
 - Roadmap, not built: k-of-n attesters, ZK relay, mainnet.
 
