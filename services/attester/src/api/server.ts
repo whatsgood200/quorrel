@@ -7,12 +7,14 @@ import type { Store } from "../state/store.js";
 import type { RevokeDemo } from "../demo/revokeDemo.js";
 import type { TxStatus } from "../sources/txStatus.js";
 import { handleMcp, type McpDeps } from "./mcp.js";
-import type { AgentReport } from "./report.js";
+import { NotReadyError, type AgentReport } from "./report.js";
 
 export interface HealthState {
   startedAt: string;
   mode: "live" | "dry-run";
   validator: string;
+  /** True until the attester has rebuilt its records from its own marks on Base. */
+  recovering: boolean;
   issuancePaused: boolean;
   balanceLow: boolean;
   paymentsConfigured: boolean;
@@ -174,6 +176,10 @@ export function buildApp(d: Omit<ServerDeps, "port">): Hono {
     try {
       report = await cachedReport(id);
     } catch (e) {
+      if (e instanceof NotReadyError) {
+        c.header("retry-after", "20");
+        return json(c, 503, null, e.message);
+      }
       return json(c, 502, null, `could not read Base Sepolia: ${(e as Error).message.slice(0, 120)}`);
     }
     if (!report) return json(c, 404, null, `no ERC-8004 agent ${id} on Base Sepolia`);

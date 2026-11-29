@@ -13,7 +13,7 @@ import { RegistryClient } from "./sources/registry.js";
 import { DryRunWriter, EthersWriter, type MarkWriter } from "./sources/writer.js";
 import { recoverFromLogs } from "./state/recover.js";
 import { Store } from "./state/store.js";
-import { readOurMarks } from "./sources/markLog.js";
+import { readOurMarks, readOurMarksBlockscout } from "./sources/markLog.js";
 import { Watcher } from "./watcher.js";
 import { Contract, JsonRpcProvider } from "ethers";
 import { loadPinnedSchema, sendSetExternalReference, type EvmKeyRef } from "./demo/externalRef.js";
@@ -39,6 +39,7 @@ const health: HealthState = {
   startedAt: new Date().toISOString(),
   mode: writer.mode,
   validator: writer.address,
+  recovering: writer.mode === "live" && cfg.MARKS_FROM_BLOCK !== undefined,
   issuancePaused: cfg.PAUSE_ISSUANCE === "1",
   balanceLow: false,
   paymentsConfigured: Boolean(cfg.CCD_FACILITATOR_ADDRESS && process.env.CCD_FACILITATOR_KEY),
@@ -112,7 +113,7 @@ function buildDemo(): RevokeDemo | undefined {
   });
 }
 
-const reportDeps = { base, store, validator: writer.address, publicUrl: cfg.PUBLIC_URL.replace(/\/$/, ""), chainId: cfg.BASE_CHAIN_ID };
+const reportDeps = { base, store, validator: writer.address, publicUrl: cfg.PUBLIC_URL.replace(/\/$/, ""), chainId: cfg.BASE_CHAIN_ID, recovering: () => health.recovering };
 const facilitatorKey = process.env.CCD_FACILITATOR_KEY;
 startServer({
   port: cfg.PORT,
@@ -197,16 +198,22 @@ async function tick(kind: "poll" | "sweep") {
 async function recover(): Promise<void> {
   if (writer.mode !== "live" || cfg.MARKS_FROM_BLOCK === undefined) {
     console.log(JSON.stringify({ at: new Date().toISOString(), note: "recovery skipped (dry-run or MARKS_FROM_BLOCK unset)" }));
+    health.recovering = false;
     return;
   }
   const from = Math.max(cfg.MARKS_FROM_BLOCK, store.state.marksScannedTo + 1);
   for (let attempt = 0; ; attempt++) {
     try {
-      const logs = await readOurMarks(cfg.BASE_RPC_URL, cfg.BASE_CHAIN_ID, cfg.ERC8004_REPUTATION, writer.address, from);
+      // Blockscout's log index answers in a request or two; the 200-block RPC scan is the fallback.
+      const logs = await readOurMarksBlockscout(cfg.BLOCKSCOUT_API, cfg.ERC8004_REPUTATION, writer.address, from).catch((e) => {
+        console.log(JSON.stringify({ at: new Date().toISOString(), note: "blockscout recovery failed, scanning the RPC", error: (e as Error).message.slice(0, 120) }));
+        return readOurMarks(cfg.BASE_RPC_URL, cfg.BASE_CHAIN_ID, cfg.ERC8004_REPUTATION, writer.address, from);
+      });
       const restored = recoverFromLogs(store, cfg.FEEDBACK_TAG, logs.marks, logs.revokes);
       store.state.marksScannedTo = logs.scannedTo;
       store.save();
       console.log(JSON.stringify({ at: new Date().toISOString(), note: "recovered from Base", from, to: logs.scannedTo, ...restored }));
+      health.recovering = false;
       return;
     } catch (e) {
       health.lastError = `recovery: ${(e as Error).message.slice(0, 200)}`;

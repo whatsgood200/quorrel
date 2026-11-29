@@ -100,3 +100,14 @@ describe("sleeping attester", () => {
     expect(calls).toBe(2);
   });
 });
+
+describe("attester restarting", () => {
+  it("says so on 503 instead of showing a verdict", async () => {
+    const { liveAdapter } = await import("./live");
+    const { vi } = await import("vitest");
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ data: null, error: "starting" }), { status: 503 }));
+    const r = await liveAdapter("https://att.example").getReport("10961");
+    expect(!r.ok && r.error.message).toContain("re-reading its marks");
+    vi.unstubAllGlobals();
+  });
+});

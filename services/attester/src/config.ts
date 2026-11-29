@@ -14,6 +14,8 @@ const schema = z.object({
   CIS8004_CONTRACT: z.string().regex(/^\d+,\d+$/).default("12802,0"),
   CIS8_CONTRACT: z.string().regex(/^\d+,\d+$/).default("12801,0"),
   BASE_RPC_URL: z.string().url().default("https://sepolia.base.org"),
+  /** Etherscan-style log API used to rebuild state quickly at start; the RPC scan is the fallback. */
+  BLOCKSCOUT_API: z.string().url().default("https://base-sepolia.blockscout.com/api"),
   BASE_CHAIN_ID: z.coerce.number().int().positive().default(84532),
   ERC8004_IDENTITY: z.string().regex(/^0x[0-9a-fA-F]{40}$/).default("0x8004A818BFB912233c491871b3d84c89A494BD9e"),
   ERC8004_REPUTATION: z.string().regex(/^0x[0-9a-fA-F]{40}$/).default("0x8004B663056A597Dffe9eCcC1965A193B7388713"),

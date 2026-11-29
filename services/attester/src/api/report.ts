@@ -61,12 +61,21 @@ const shortIdp = (name: string) =>
     .join("")
     .slice(0, 4) || "IDP";
 
+/** The chain shows a live mark that our records do not describe yet (still rebuilding after a restart). */
+export class NotReadyError extends Error {
+  constructor() {
+    super("the attester is still re-reading its marks from Base after a restart; try again in a minute");
+  }
+}
+
 export interface ReportDeps {
   base: BaseReader;
   store: Store;
   validator: string;
   publicUrl: string;
   chainId: number;
+  /** True while the attester is rebuilding its records from Base after a restart. */
+  recovering?: () => boolean;
 }
 
 /** Builds the report from live Base state plus the evidence we published. Returns null if the agent does not exist. */
@@ -83,24 +92,30 @@ export async function buildReport(erc8004Id: number, d: ReportDeps): Promise<Age
   // The same rule QuorrelGate applies on chain: a live mark issued to the key that still owns the agent.
   const held = d.store.holderOf(erc8004Id);
   const answerable = mark !== null && mark.boundKey === owner;
-  if (answerable && held) {
-    const ev: Evidence | undefined = d.store.state.evidence[held.evidenceHash];
-    if (ev) {
-      return {
-        status: "answerable",
-        agent,
-        concordium: { badge: ev.concordium.badge, tokenId: ev.concordium.tokenId, ownerAccount: ev.concordium.ownerAccount },
-        marks: {
-          owner: { fleetSize: ev.marks.fleetSize },
-          verifiedBy: { idpId: ev.marks.idp.id, name: ev.marks.idp.name, short: shortIdp(ev.marks.idp.name) },
-          traceable: { guardianIds: ev.marks.guardians, threshold: ev.marks.threshold },
-          validTo: { yearMonth: `${ev.marks.validTo.slice(0, 4)}-${ev.marks.validTo.slice(4, 6)}` },
-        },
-        base: { feedbackTx: held.txHash, feedbackIndex: Number(held.feedbackIndex), writtenAt: held.markedAt },
-        evidence: { uri: `${d.publicUrl}/evidence/${held.evidenceHash}.json`, sha256: held.evidenceHash },
-        sample: false,
-      };
-    }
+  // Our record must describe the very mark that is live on chain; otherwise we cannot show its evidence honestly.
+  const ev: Evidence | undefined = held ? d.store.state.evidence[held.evidenceHash] : undefined;
+  const matches = answerable && held !== undefined && ev !== undefined && BigInt(held.feedbackIndex) === mark!.index;
+  if (answerable && !matches) {
+    // Never report "not answerable" for an agent the chain says is answerable.
+    if (d.recovering?.() !== false) throw new NotReadyError();
+    console.error(JSON.stringify({ at: new Date().toISOString(), note: "live mark without a matching record", erc8004Id }));
+    throw new NotReadyError();
+  }
+  if (matches && held && ev) {
+    return {
+      status: "answerable",
+      agent,
+      concordium: { badge: ev.concordium.badge, tokenId: ev.concordium.tokenId, ownerAccount: ev.concordium.ownerAccount },
+      marks: {
+        owner: { fleetSize: ev.marks.fleetSize },
+        verifiedBy: { idpId: ev.marks.idp.id, name: ev.marks.idp.name, short: shortIdp(ev.marks.idp.name) },
+        traceable: { guardianIds: ev.marks.guardians, threshold: ev.marks.threshold },
+        validTo: { yearMonth: `${ev.marks.validTo.slice(0, 4)}-${ev.marks.validTo.slice(4, 6)}` },
+      },
+      base: { feedbackTx: held.txHash, feedbackIndex: Number(held.feedbackIndex), writtenAt: held.markedAt },
+      evidence: { uri: `${d.publicUrl}/evidence/${held.evidenceHash}.json`, sha256: held.evidenceHash },
+      sample: false,
+    };
   }
 
   const last = d.store.lastRevocationOf(erc8004Id);

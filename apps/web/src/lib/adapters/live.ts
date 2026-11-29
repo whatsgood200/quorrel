@@ -73,6 +73,8 @@ export function liveAdapter(attesterUrl: string): QuorrelAdapter {
     if (!r.ok) return r;
     if (r.data.status === 404) return fail("NOT_FOUND", `No ERC-8004 agent ${id} on Base Sepolia.`);
     if (r.data.status === 429) return fail("NETWORK", "Too many checks from this connection. Wait ten seconds and try again.");
+    // The attester is re-reading its marks from Base after a restart; the chain may say answerable, so do not guess.
+    if (r.data.status === 503) return fail("NETWORK", "The attester has just restarted and is re-reading its marks from Base. Try again in a minute.");
     const parsed = envelope(reportSchema).safeParse(r.data.body);
     if (!parsed.success || !parsed.data.data) return fail("NETWORK", "The attester returned data this page does not accept.");
     return ok(parsed.data.data as AgentReport);
