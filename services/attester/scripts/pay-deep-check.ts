@@ -29,9 +29,12 @@ function askHidden(question: string): Promise<string> {
   return new Promise((resolve) => {
     const rl = createInterface({ input: process.stdin, output: process.stdout, terminal: true });
     const out = rl as unknown as { _writeToOutput: (s: string) => void; output: NodeJS.WriteStream };
-    process.stdout.write(question);
-    out._writeToOutput = () => {};
-    rl.question("", (answer) => {
+    // Echo only the question itself; everything typed after it stays hidden. (Writing the question before readline
+    // starts does not work on Windows terminals, which clear the line when input begins.)
+    out._writeToOutput = (str: string) => {
+      if (str.includes(question)) out.output.write(question);
+    };
+    rl.question(question, (answer) => {
       rl.close();
       process.stdout.write("\n");
       resolve(answer);
