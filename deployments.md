@@ -57,15 +57,14 @@ Accounts (public addresses only, created 28 Nov 2026; ours, test funds):
 
 | Step | Network | Transaction |
 |---|---|---|
-| Agent key bound (CIS-8 `registerExternalKey`) | Concordium testnet | to come |
-| Agent registered with the linked key (CIS-8004 `register`) | Concordium testnet | to come |
-| Claim refused before the mark (simulated, no transaction sent) | Base Sepolia | shown in the video |
-| Mark written (`giveFeedback`, evidence inside) | Base Sepolia | to come |
-| Claim paid | Base Sepolia | to come |
-| Unlinked or revoked on Concordium | Concordium testnet | to come |
-| Mark withdrawn (`revokeFeedback`) | Base Sepolia | to come |
-| Claim after revocation | Base Sepolia | **Refused**: to come |
-| Stranger forges the tag | Base Sepolia | ignored by the gate: to come |
+| Tallyfin's key bound to F (CIS-8 `registerExternalKey`) | Concordium testnet | [`c5ae56c5…8f16`](https://ccdexplorer.io/testnet/transaction/c5ae56c50c81a2bc7c818a4805052b25f53bb13e3fc8701095bbdcea408f8f16), 07:57:31 UTC |
+| Tallyfin registered with the linked key (CIS-8004 `register`, token 1563) | Concordium testnet | [`b9b0062d…dbe3`](https://ccdexplorer.io/testnet/transaction/b9b0062d13e3ce263ded591903c5b8633cc7fe2c84de8fafbc28870b546ddbe3), 07:57:55 UTC |
+| Mark written on Tallyfin (`giveFeedback`, evidence inside) | Base Sepolia | [`0x4d25d80b…a524`](https://base-sepolia.blockscout.com/tx/0x4d25d80bd353b54744e711dc28b6ec9c64c42287a16b815ef2c29d388b2aa524), 07:58:06 UTC |
+| `QuorrelGate.isAnswerable(10960)` | Base Sepolia | `true` |
+| Claim with someone else's agent | Base Sepolia | **Refused** before sending (simulated): "the connected wallet does not own this agent" (video) |
+| Key unlinked on Concordium (revoke demo, agent 10961) | Concordium testnet | [`989fb4c1…728f`](https://ccdexplorer.io/testnet/transaction/989fb4c1e401c616feed0e638953894f2277aea03bba4a5a6f51d81d2274728f) |
+| Mark withdrawn (`revokeFeedback`), gate reads `false` | Base Sepolia | [`0x1d1e939b…716a`](https://base-sepolia.blockscout.com/tx/0x1d1e939ba8de3f5946a90479cca2ca83b9c4ae5d46bc3785073547a5029b716a) |
+| Claim paid, claim after revocation, stranger forging the tag | Base Sepolia | **Not run on chain.** Proven on a fork of the live ERC-8004 registries (`contracts/script/rehearse-lifecycle.sh`, 9 of 9 checks) and by `test_attack_forgedTagFromStranger_ignored`, `test_revokedAgent_refused` |
 
 ### Hero run on Tallyfin (29 Nov 2026, recorded for the video)
 

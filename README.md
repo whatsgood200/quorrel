@@ -10,7 +10,7 @@ Of 5,176 agents in Concordium's mainnet Agent Registry, 2,464 (48%) link a key o
 > - Networks: Concordium testnet and Base Sepolia (84532). Test tokens only.
 > - Real and running: the attester (reads Concordium, writes and revokes marks on Base), the public check pages and API, the MCP server, both operator wallet flows (MetaMask, Concordium Wallet for Web), QuorrelGate and BountyBoard with tests on a fork of the live ERC-8004 registries.
 > - Live since 28 Nov: contracts deployed and verified on Base Sepolia, the attester writing marks with validator `0x7c03…6dae`, and the site running every step for real (no simulated parts).
-- Not yet: the full lifecycle with our own agents is still to run. The x402 deep check answers 503 until its payment account is set.
+- Run on chain (29 Nov): a real operator bound and registered Tallyfin (agent 10960) with Rabby and Concordium Wallet, and the mark landed on Base 11 seconds later; the revoke demo withdrew and restored a mark on agent 10961; a paid x402 deep check settled in CCD. Not run on chain: a paid bounty claim and a claim after revocation (proven on a fork of the live registries). Every transaction: [deployments.md](deployments.md).
 > - Limits: [docs/limits.md](docs/limits.md).
 
 ## Demo
@@ -20,8 +20,7 @@ Of 5,176 agents in Concordium's mainnet Agent Registry, 2,464 (48%) link a key o
 | Live app, no wallet needed to check agents | https://quorrel.vercel.app |
 | Attester API and MCP server | https://quorrel-attester.onrender.com (free host: the first call can take a minute) |
 | Slides (nine, in the browser) | https://quorrel.vercel.app/deck |
-| Pitch video | to come |
-| Technical demo | to come |
+| Demo video (2:20, narrated) | https://youtu.be/o4trx86UDhs |
 | Judge tour, three minutes | [JUDGES.md](JUDGES.md) |
 | Claims with file and line | [docs/claims.md](docs/claims.md) |
 | Event | Concordium Trusted Agents Hackathon (Encode Club) |

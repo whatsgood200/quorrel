@@ -41,7 +41,7 @@ You get `"answerable": false` with the reasons. Any MCP client can add `https://
 | Concordium Agent Registry, key registry | Concordium testnet | `<12802,0>`, `<12801,0>` |
 | ERC-8004 Identity and Reputation registries | Base Sepolia (84532) | `0x8004A818…`, `0x8004B663…` |
 | QuorrelGate, BountyBoard (ours, source verified) | Base Sepolia | [`0xFbDf308A…`](https://base-sepolia.blockscout.com/address/0xFbDf308A4EC6963BADBC0ae2b0dDA9a205f439ef), [`0x7D7400DE…`](https://base-sepolia.blockscout.com/address/0x7D7400DE06DbaC18c3118d92622CA2D9C06d02c4) |
-| One full lifecycle: bind, register, mark, claim, revoke, refused claim | both | to come |
+| Bind, register, mark (Tallyfin); revoke and re-mark (demo agent) | both | bind [`c5ae56c5…`](https://ccdexplorer.io/testnet/transaction/c5ae56c50c81a2bc7c818a4805052b25f53bb13e3fc8701095bbdcea408f8f16), register [`b9b0062d…`](https://ccdexplorer.io/testnet/transaction/b9b0062d13e3ce263ded591903c5b8633cc7fe2c84de8fafbc28870b546ddbe3), mark [`0x4d25d80b…`](https://base-sepolia.blockscout.com/tx/0x4d25d80bd353b54744e711dc28b6ec9c64c42287a16b815ef2c29d388b2aa524), revoke demo in [deployments.md](deployments.md) |
 
 All addresses and transactions: [deployments.md](deployments.md).
 

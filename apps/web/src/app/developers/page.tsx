@@ -87,9 +87,9 @@ export default function DevelopersPage() {
         <pre className="codeblock"><code>{CURL}</code></pre>
       </section>
       <p className="small muted">
-        Live now: the MCP server and the free check, on a free host that sleeps when idle (the first call can take a minute).
-        The paid deep check answers 503 until its Concordium payment account is set, and the QuorrelGate address appears here
-        once it is deployed on Base Sepolia.
+        All live on Concordium testnet and Base Sepolia, on a free host that sleeps when idle (the first call can take a
+        minute). QuorrelGate is at 0xFbDf308A4EC6963BADBC0ae2b0dDA9a205f439ef on Base Sepolia. The paid deep check costs
+        10 CCD; x402 clients must allow CCD explicitly, since USDR is the default Concordium asset.
       </p>
     </div>
   );

@@ -29,7 +29,7 @@ Quorrel makes an Ethereum agent answerable to a verified person. An operator bin
 **Tagline:** Ethereum agents that answer to a verified person.
 **Live product:** https://quorrel.vercel.app
 **Repository:** https://github.com/whatsgood200/quorrel (public before submitting)
-**CCDExplorer link:** to come: the operator's CIS-8 binding and CIS-8004 registration on testnet
+**CCDExplorer link:** https://ccdexplorer.io/testnet/transaction/c5ae56c50c81a2bc7c818a4805052b25f53bb13e3fc8701095bbdcea408f8f16 (Tallyfin's CIS-8 key binding; registration https://ccdexplorer.io/testnet/transaction/b9b0062d13e3ce263ded591903c5b8633cc7fe2c84de8fafbc28870b546ddbe3)
 **Deployed on:** Concordium testnet (CIS-8004 `<12802,0>`, CIS-8 `<12801,0>`) and Base Sepolia (84532). Addresses: `deployments.md`.
 **Judge access:** no wallet or sign-in. Check any ERC-8004 agent by id; press "Run the revoke demo" on our demo agent to watch a real revocation cross both chains; call the MCP server with the curl in `JUDGES.md`.
 
@@ -68,7 +68,7 @@ Shot list: [video-shotlist.md](video-shotlist.md).
 
 | Video | Limit | Length | Link | Tested in a private window |
 |---|---|---|---|---|
-| Demo | 3:00 | target 2:50 | to come | no |
+| Demo | 3:00 | 2:20 | https://youtu.be/o4trx86UDhs | yes (oEmbed answers without sign-in, 29 Nov) |
 
 ## Before pressing submit
 
