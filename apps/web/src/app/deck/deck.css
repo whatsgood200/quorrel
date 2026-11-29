@@ -1,0 +1,116 @@
+/* The deck covers the site chrome and keeps the Hallmark system: silver ground, steel ink, Bodoni headlines. */
+.deck {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--silver);
+  color: var(--steel);
+  display: flex;
+  flex-direction: column;
+}
+.deck-stage {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 56px);
+  overflow: auto;
+}
+.deck-slide {
+  width: min(1120px, 100%);
+  max-height: 100%;
+}
+.deck-kicker {
+  font-size: var(--text-small);
+  color: var(--pewter);
+  margin: 0 0 10px;
+}
+.deck-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.5rem, 10vw, 7.5rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  margin: 0 0 18px;
+}
+.deck-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 4.2vw, 3.4rem);
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 0 0 28px;
+  max-width: 22ch;
+}
+.deck-lead { font-size: clamp(1.2rem, 2.4vw, 1.75rem); margin: 0 0 24px; }
+.deck-quote {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  font-style: italic;
+  margin: 24px 0;
+  max-width: 34ch;
+}
+.deck-small { font-size: var(--text-small); color: var(--pewter); margin-top: 22px; max-width: 80ch; }
+.deck-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.deck-stats strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.deck-stats div:nth-child(2) strong { color: var(--revoked); }
+.deck-stats span { font-size: clamp(0.95rem, 1.4vw, 1.1rem); }
+.deck-punches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.deck-steps, .deck-proof { font-size: clamp(1rem, 1.6vw, 1.25rem); line-height: 1.45; padding-left: 1.3em; margin: 0; }
+.deck-steps li, .deck-proof li { margin-bottom: 12px; max-width: 75ch; }
+.deck-proof a { color: var(--steel); text-underline-offset: 3px; }
+.deck code { font-family: var(--font-mono); font-size: 0.88em; }
+.deck-table { border-collapse: collapse; width: 100%; font-size: clamp(0.95rem, 1.5vw, 1.15rem); }
+.deck-table th, .deck-table td { text-align: left; padding: 12px 16px 12px 0; border-top: 1px solid var(--rule); vertical-align: top; }
+.deck-table th { font-weight: 600; width: 30%; white-space: nowrap; }
+.deck-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 10px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--text-small);
+  color: var(--pewter);
+}
+.deck-nav button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--sheet);
+  color: var(--steel);
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.deck-nav button:disabled { opacity: 0.4; cursor: default; }
+.deck-nav button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.deck-print { display: none; }
+
+@media (max-width: 720px) {
+  .deck-stats, .deck-punches { grid-template-columns: 1fr 1fr; }
+  .deck-stats { grid-template-columns: 1fr; }
+}
+
+/* Save as PDF: every slide on its own landscape page, no controls. */
+@media print {
+  @page { size: 1280px 720px; margin: 0; }
+  .site-header, .site-footer, .sample-banner { display: none !important; }
+  .deck { position: static; }
+  .deck-stage, .deck-nav { display: none; }
+  .deck-print { display: block; }
+  .deck-print .deck-slide {
+    width: 1280px;
+    height: 720px;
+    padding: 56px 72px;
+    box-sizing: border-box;
+    page-break-after: always;
+    break-after: page;
+  }
+}

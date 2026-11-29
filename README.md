@@ -19,6 +19,7 @@ Of 5,176 agents in Concordium's mainnet Agent Registry, 2,464 (48%) link a key o
 |---|---|
 | Live app, no wallet needed to check agents | https://quorrel.vercel.app |
 | Attester API and MCP server | https://quorrel-attester.onrender.com (free host: the first call can take a minute) |
+| Slides (nine, in the browser) | https://quorrel.vercel.app/deck |
 | Pitch video | to come |
 | Technical demo | to come |
 | Judge tour, three minutes | [JUDGES.md](JUDGES.md) |
