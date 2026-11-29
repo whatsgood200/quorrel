@@ -76,6 +76,18 @@ Accounts (public addresses only, created 28 Nov 2026; ours, test funds):
 | Mark written on agent 10961 (`giveFeedback`, evidence inside, hash `0xc67c4f73…`) | Base Sepolia | [`0x169e71ea…`](https://base-sepolia.blockscout.com/tx/0x169e71eab4dec09bdf5a9ccd30ac8e9c2f5ed01f4a9435dd8f7d2f1c4b456c45), 2026-11-28 20:00:15 UTC, 12 s after registration |
 | `QuorrelGate.isAnswerable(10961)` | Base Sepolia | `true` (read 29 Nov); `isAnswerable(10960)` = `false` before Tallyfin is bound |
 
+### Revoke demo, first run (29 Nov 2026, 04:49 UTC, run 1)
+
+| Step | Network | Transaction |
+|---|---|---|
+| Demo owner E unlinks the key (`CIS-8004.setExternalReference` to None) | Concordium testnet | [`9d9c9b08…`](https://ccdexplorer.io/testnet/transaction/9d9c9b08c84c0a873b9401f220c509caf51b6cdd59730e0caae5c9cf3123802e) |
+| Attester withdraws the mark (`revokeFeedback`), reason "no CIS-8 key linked" | Base Sepolia | [`0x7a7e00cb…`](https://base-sepolia.blockscout.com/tx/0x7a7e00cbb9f31bb251a021ea15b7fbd33fb29e4c19d9d402b1355cec7b5511c3) |
+| `QuorrelGate.isAnswerable(10961)` | Base Sepolia | `false` |
+| E links the key again | Concordium testnet | [`3a39ec1f…`](https://ccdexplorer.io/testnet/transaction/3a39ec1f9c00c0c6195efe1c464e7158bd90c7a47b9975d4d7623cf5009f2425) |
+| Attester writes a fresh mark (index 2) | Base Sepolia | [`0xc790f51d…`](https://base-sepolia.blockscout.com/tx/0xc790f51d5bd6ee76fee9a03b16cc7a06ad57fbf19cbe87a02fef196677fcdece); gate `true` again |
+
+Both Base transactions were sent by validator B and succeeded (checked with `cast receipt`).
+
 These are our own transactions made to show the flow. They are not user traction.
 
 Fork rehearsal (21 Nov, local Anvil fork of Base Sepolia, not on chain): all nine checks as expected; `contracts/script/rehearse-lifecycle.sh`.
