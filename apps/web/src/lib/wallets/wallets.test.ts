@@ -202,3 +202,68 @@ describe("Concordium connect uses only an account the site was allowed", () => {
     expect(!r.ok && r.error.code).toBe("NOT_CONNECTED");
   });
 });
+
+describe("finality through the attester", () => {
+  const H = "cd".repeat(32);
+  const replies = (bodies: { status: number; body?: unknown }[]) => {
+    let i = 0;
+    return (async () => {
+      const r = bodies[Math.min(i++, bodies.length - 1)];
+      return new Response(JSON.stringify(r.body ?? { data: null, error: "x" }), { status: r.status });
+    }) as unknown as typeof fetch;
+  };
+  const opts = (f: typeof fetch) => ({ fetch: f, intervalMs: 1, timeoutMs: 2_000 });
+
+  it("keeps waiting through unknown, received and committed, then succeeds", async () => {
+    const { waitFinalized } = await import("./finality");
+    const f = replies([
+      { status: 404 },
+      { status: 200, body: { data: { status: "received" } } },
+      { status: 200, body: { data: { status: "committed" } } },
+      { status: 200, body: { data: { status: "finalized", outcome: "success", contractUpdate: true } } },
+    ]);
+    expect(await waitFinalized("https://att.example", H, opts(f))).toEqual({ ok: true, data: true });
+  });
+  it("reports a rejection with the reason and the hash", async () => {
+    const { waitFinalized } = await import("./finality");
+    const f = replies([{ status: 200, body: { data: { status: "finalized", outcome: "rejected", reason: "RejectedReceive -7206" } } }]);
+    const r = await waitFinalized("https://att.example", H, opts(f));
+    expect(r).toMatchObject({ ok: false, error: { code: "REVERTED", tx: H } });
+    expect(!r.ok && r.error.message).toContain("-7206");
+  });
+  it("gives up after the timeout with the hash, never claiming success", async () => {
+    const { waitFinalized } = await import("./finality");
+    let t = 0;
+    const r = await waitFinalized("https://att.example", H, { fetch: replies([{ status: 404 }]), intervalMs: 1, timeoutMs: 10, now: () => (t += 5) });
+    expect(r).toMatchObject({ ok: false, error: { code: "NETWORK", tx: H } });
+  });
+  it("refuses a malformed hash without calling anything", async () => {
+    const { waitFinalized } = await import("./finality");
+    let calls = 0;
+    const f = (async () => (calls++, new Response("{}"))) as unknown as typeof fetch;
+    expect((await waitFinalized("https://att.example", "nothex", opts(f))).ok).toBe(false);
+    expect(calls).toBe(0);
+  });
+});
+
+describe("keyOwner (retry safety for the bind step)", () => {
+  it("matches the registry's compressed form of our key, and ignores revoked bindings", async () => {
+    const { secp256k1 } = await import("@noble/curves/secp256k1");
+    const compressed = secp256k1.ProjectivePoint.fromHex(key.public_key_hex).toHex(true);
+    const binding = (over: Record<string, unknown> = {}) => ({
+      owner: SENDER, status: "Active",
+      external_key: { namespace: "eip155:84532", key_type: "secp256k1-compressed", public_key_hex: compressed }, ...over,
+    });
+    expect(await reg.keyOwner(key, mcp(binding()))).toEqual({ ok: true, data: SENDER });
+    expect(await reg.keyOwner(key, mcp(binding({ status: "Revoked" })))).toEqual({ ok: true, data: null });
+    expect(await reg.keyOwner(key, mcp(null))).toEqual({ ok: true, data: null });
+  });
+  it("refuses an answer for another point or another network", async () => {
+    const { secp256k1 } = await import("@noble/curves/secp256k1");
+    const other = secp256k1.ProjectivePoint.fromHex(key.public_key_hex).double().toHex(true);
+    const r1 = await reg.keyOwner(key, mcp({ owner: SENDER, status: "Active", external_key: { namespace: "eip155:84532", key_type: "secp256k1-compressed", public_key_hex: other } }));
+    expect(r1.ok).toBe(false);
+    const r2 = await reg.keyOwner(key, mcp({ owner: SENDER, status: "Active", external_key: { namespace: "eip155:1", key_type: "secp256k1-uncompressed", public_key_hex: key.public_key_hex } }));
+    expect(r2.ok).toBe(false);
+  });
+});

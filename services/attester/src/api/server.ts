@@ -5,6 +5,7 @@ import { bodyLimit } from "hono/body-limit";
 import { canonicalize } from "../core/evidence.js";
 import type { Store } from "../state/store.js";
 import type { RevokeDemo } from "../demo/revokeDemo.js";
+import type { TxStatus } from "../sources/txStatus.js";
 import { handleMcp, type McpDeps } from "./mcp.js";
 import type { AgentReport } from "./report.js";
 
@@ -32,6 +33,8 @@ export interface ServerDeps {
   clientIp?: ClientIpSource;
   /** The judge-facing revoke demo on our own demo agent; absent when its keys are not configured. */
   demo?: RevokeDemo;
+  /** Status of a Concordium transaction, or null when the node does not know it. */
+  txStatus?: (hash: string) => Promise<TxStatus | null>;
   /** MCP server settings; the endpoint is served at POST /mcp when present. */
   mcp?: Omit<McpDeps, "report" | "marks">;
   /** Echo the proxy's client-IP headers at /diag/headers, to find out which one the host sets. Off in normal running. */
@@ -186,6 +189,19 @@ export function buildApp(d: Omit<ServerDeps, "port">): Hono {
 
   // Revoke demo: status is public; starting a run is POST only, one per IP per 5 minutes, plus the demo's own
   // global cooldown and daily cap. It only ever touches our own demo agent.
+  // Concordium transaction status for the site's wallet flows (read-only; the hash is checked before any node call).
+  app.get("/v1/concordium/tx/:hash", async (c) => {
+    const hash = c.req.param("hash").toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(hash)) return json(c, 400, null, "a transaction hash is 64 hex characters");
+    if (!d.txStatus) return json(c, 503, null, "transaction status is not available on this attester");
+    try {
+      const s = await d.txStatus(hash);
+      return s ? json(c, 200, s) : json(c, 404, null, "the node does not know this transaction (yet)");
+    } catch (e) {
+      return json(c, 502, null, `could not read Concordium: ${(e as Error).message.slice(0, 120)}`);
+    }
+  });
+
   app.get("/v1/demo", (c) => (d.demo ? json(c, 200, { configured: true, ...d.demo.status() }) : json(c, 200, { configured: false })));
   app.post("/v1/demo/run", (c) => {
     if (!d.demo) return json(c, 503, null, "the revoke demo is not configured on this attester");

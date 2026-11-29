@@ -1,3 +1,4 @@
+import { secp256k1 } from "@noble/curves/secp256k1";
 import { z } from "zod";
 import { fail, ok, type Result } from "../result";
 import { CIS_SCHEMAS } from "./cisSchemas";
@@ -159,6 +160,34 @@ export async function findAgentByKey(owner: string, key: EvmKey, expectedUri: st
   const a = p.data;
   if (a.owner_account !== owner || a.status !== "Active" || a.agent_uri !== expectedUri) return ok(null);
   return ok({ tokenId: a.token_id_u64, badge: a.token_address });
+}
+
+const bindingSchema = z.object({
+  owner: z.string(),
+  status: z.string(),
+  external_key: z.object({ namespace: z.string(), key_type: z.string(), public_key_hex: z.string().regex(/^[0-9a-fA-F]+$/).max(200) }),
+});
+
+/**
+ * The Concordium account with an active CIS-8 binding for `key`, or null. CIS-8 stores keys compressed, so the answer
+ * counts only if it names the same curve point; an answer for another key or namespace is refused.
+ */
+export async function keyOwner(key: EvmKey, f: Fetcher = fetch): Promise<Result<string | null>> {
+  const r = await tool("owner_of_key", { external_key: key }, f);
+  if (!r.ok) return r;
+  if (r.data === null) return ok(null);
+  const p = bindingSchema.safeParse(r.data);
+  if (!p.success) return refuse("its key-registry record is malformed");
+  const b = p.data;
+  if (b.external_key.namespace !== key.namespace) return refuse("it answered for another network");
+  let same = false;
+  try {
+    same = secp256k1.ProjectivePoint.fromHex(b.external_key.public_key_hex).equals(secp256k1.ProjectivePoint.fromHex(key.public_key_hex));
+  } catch {
+    same = false;
+  }
+  if (!same) return refuse("it answered for a different key");
+  return ok(b.status === "Active" ? b.owner : null);
 }
 
 export async function buildRevoke(sender: string, tokenId: number, reason: string, f: Fetcher = fetch): Promise<Result<Built>> {

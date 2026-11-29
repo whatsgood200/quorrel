@@ -6,6 +6,7 @@ import { fail, ok } from "../result";
 import { agentsOwnedBy, formatEth, ownerOf, readJobs } from "../wallets/base";
 import * as evm from "../wallets/evm";
 import * as reg from "../wallets/registryBuilders";
+import { waitFinalized } from "../wallets/finality";
 import { liveAdapter } from "./live";
 import type { QuorrelAdapter } from "./types";
 
@@ -125,11 +126,19 @@ export function realAdapter(attesterUrl: string, bountyBoard: string): QuorrelAd
       const ccd = await loadCcd();
       const blocked = needEvm() ?? needCcd();
       if (blocked) return blocked;
-      const built = await reg.buildCis8Register(ccdWallet!.account, reg.evmKey(evmAccount!.publicKey), signature);
+      const key = reg.evmKey(evmAccount!.publicKey);
+      // Retrying must never pay twice: if the key is already bound to this account, the step is done.
+      const bound = await reg.keyOwner(key);
+      if (!bound.ok) return bound;
+      if (bound.data === ccdWallet!.account) return ok({ tx: "" });
+      if (bound.data) {
+        return fail("INVALID_INPUT", `This agent key is already bound to another Concordium account (${bound.data.slice(0, 6)}…). Connect that account, or use another agent.`);
+      }
+      const built = await reg.buildCis8Register(ccdWallet!.account, key, signature);
       if (!built.ok) return built;
       const tx = await ccd.sendBuilt(ccdWallet!.api, ccdWallet!.account, built.data);
       if (!tx.ok) return tx;
-      const final = await ccd.waitFinalized(ccdWallet!.api, tx.data);
+      const final = await waitFinalized(attesterUrl, tx.data);
       return final.ok ? ok({ tx: tx.data }) : final;
     },
 
@@ -140,6 +149,16 @@ export function realAdapter(attesterUrl: string, bountyBoard: string): QuorrelAd
       const key = reg.evmKey(evmAccount!.publicKey);
       const url = cardUrl(agent.erc8004Id);
       const sha = cardSha256(agent.erc8004Id);
+      // Retrying must never register twice: an active entry for this key, this account and this card is the answer.
+      const existing = await reg.findAgentByKey(ccdWallet!.account, key, url);
+      if (!existing.ok) return existing;
+      if (existing.data) {
+        if (ccd.badgeOf(reg.tokenIdHex(existing.data.tokenId)) !== existing.data.badge) {
+          return fail("INVALID_INPUT", "The registry returned a badge that does not match its token id.");
+        }
+        pending = { agent };
+        return ok({ tx: "", badge: existing.data.badge, tokenId: existing.data.tokenId });
+      }
       // The attester will fetch this URL and compare hashes; check the deployed card matches before writing it on chain.
       try {
         const served = new Uint8Array(await (await fetch(url, { signal: AbortSignal.timeout(15_000) })).arrayBuffer());
@@ -153,7 +172,7 @@ export function realAdapter(attesterUrl: string, bountyBoard: string): QuorrelAd
       if (!built.ok) return built;
       const tx = await ccd.sendBuilt(ccdWallet!.api, ccdWallet!.account, built.data);
       if (!tx.ok) return tx;
-      const final = await ccd.waitFinalized(ccdWallet!.api, tx.data);
+      const final = await waitFinalized(attesterUrl, tx.data);
       if (!final.ok) return final;
       const found = await reg.findAgentByKey(ccdWallet!.account, key, url);
       if (!found.ok) return found;
@@ -187,7 +206,7 @@ export function realAdapter(attesterUrl: string, bountyBoard: string): QuorrelAd
       if (!built.ok) return built;
       const tx = await ccd.sendBuilt(ccdWallet!.api, ccdWallet!.account, built.data);
       if (!tx.ok) return tx;
-      const final = await ccd.waitFinalized(ccdWallet!.api, tx.data);
+      const final = await waitFinalized(attesterUrl, tx.data);
       if (!final.ok) return final;
       // The attester's mark list maps the badge to its ERC-8004 agent, so revoking works from any agent page.
       const before = await reads.getReport(badge);

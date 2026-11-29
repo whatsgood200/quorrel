@@ -19,6 +19,8 @@ import { Contract, JsonRpcProvider } from "ethers";
 import { loadPinnedSchema, sendSetExternalReference, type EvmKeyRef } from "./demo/externalRef.js";
 import { revokeDemo, type RevokeDemo } from "./demo/revokeDemo.js";
 import { keyedLock } from "./lock.js";
+import { TransactionHash } from "@concordium/web-sdk";
+import { toTxStatus } from "./sources/txStatus.js";
 
 const cfg = loadConfig();
 const key = process.env.QUORREL_VALIDATOR_KEY;
@@ -150,6 +152,15 @@ startServer({
       : null,
   clientIp: parseClientIpSource(cfg.CLIENT_IP_SOURCE),
   demo: buildDemo(),
+  txStatus: async (hash) => {
+    try {
+      return toTxStatus(await node.getBlockItemStatus(TransactionHash.fromHexString(hash)));
+    } catch (e) {
+      // gRPC NOT_FOUND: the node has not seen this hash.
+      if (/not.?found/i.test(String((e as { code?: string }).code ?? "") + (e as Error).message)) return null;
+      throw e;
+    }
+  },
   mcp: {
     publicUrl: cfg.PUBLIC_URL.replace(/\/$/, ""),
     paymentsConfigured: Boolean(cfg.CCD_FACILITATOR_ADDRESS && facilitatorKey),

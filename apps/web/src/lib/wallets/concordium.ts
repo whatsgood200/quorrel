@@ -2,16 +2,11 @@ import type { SmartContractParameters, WalletApi } from "@concordium/browser-wal
 import {
   AccountTransactionType,
   CcdAmount,
-  ConcordiumGRPCClient,
   ContractAddress,
   Energy,
   ReceiveName,
-  TransactionHash,
-  isRejectTransaction,
-  isUpdateContractSummary,
   tokenAddressFromBase58,
   tokenAddressToBase58,
-  type BlockItemSummaryInBlock,
 } from "@concordium/web-sdk";
 import { fail, ok, type Result } from "../result";
 import { CIS_SCHEMAS } from "./cisSchemas";
@@ -81,24 +76,6 @@ export async function sendBuilt(w: WalletApi, account: string, built: Built): Pr
     return ok(hash);
   } catch (e) {
     return ccdWalletError(e, "the transaction");
-  }
-}
-
-/** Waits for finalization through the wallet's own node and fails on a rejected transaction. */
-export async function waitFinalized(w: WalletApi, hash: string): Promise<Result<BlockItemSummaryInBlock>> {
-  try {
-    const client = new ConcordiumGRPCClient(w.grpcTransport);
-    const final = await client.waitForTransactionFinalization(TransactionHash.fromHexString(hash), 180_000);
-    const s = final.summary;
-    if (!s) return fail("NETWORK", "The transaction finalized with an outcome this page cannot read. Check the explorer.", hash);
-    if (isRejectTransaction(s)) {
-      const reason = s.rejectReason as { tag?: string; rejectReason?: number };
-      return fail("REVERTED", `Concordium rejected the transaction (${reason?.tag ?? "rejected"}${reason?.rejectReason !== undefined ? ` ${reason.rejectReason}` : ""}).`, hash);
-    }
-    if (!isUpdateContractSummary(s)) return fail("REVERTED", "The transaction finalized but was not a contract update.", hash);
-    return ok(final);
-  } catch (e) {
-    return fail("NETWORK", `The transaction was sent but did not finalize: ${String((e as Error)?.message ?? e).slice(0, 120)}`, hash);
   }
 }
 
