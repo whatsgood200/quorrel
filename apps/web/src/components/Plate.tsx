@@ -39,7 +39,7 @@ export function Plate({ report }: { report: AgentReport }) {
             kind="verifiedBy"
             value={marks.verifiedBy.short}
             title="Verified by"
-            caption={`${marks.verifiedBy.name}, a regulated identity provider.`}
+            caption={verifiedByCaption(marks.verifiedBy.name)}
             revoked={revoked}
           />
           <Punch
@@ -87,6 +87,16 @@ export function Plate({ report }: { report: AgentReport }) {
       )}
     </article>
   );
+}
+
+/**
+ * Testnet identities from Concordium's own test issuer carry test data, so the caption says so; we make no claim about
+ * how any provider is regulated.
+ */
+export function verifiedByCaption(name: string): string {
+  return /testnet ip|test identity/i.test(name)
+    ? `${name}: Concordium's test issuer. A test identity, no documents checked.`
+    : `${name}, the identity provider that verified the owner.`;
 }
 
 /** Joins recorded reasons into one sentence: "Agent revoked on Concordium; bound key changed." */

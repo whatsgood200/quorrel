@@ -267,3 +267,12 @@ describe("keyOwner (retry safety for the bind step)", () => {
     expect(r2.ok).toBe(false);
   });
 });
+
+describe("identity provider caption", () => {
+  it("labels the testnet issuer as a test identity and never calls a provider regulated", async () => {
+    const { verifiedByCaption } = await import("../../components/Plate");
+    expect(verifiedByCaption("Concordium testnet IP")).toContain("test identity");
+    expect(verifiedByCaption("Digital Trust Solutions TestNet")).not.toMatch(/regulated/i);
+    expect(verifiedByCaption("Concordium testnet IP")).not.toMatch(/regulated/i);
+  });
+});
