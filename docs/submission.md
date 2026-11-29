@@ -16,6 +16,13 @@ Every field below is a draft for Right to confirm before pasting.
 **Short idea (paste as is):**
 Quorrel makes an Ethereum agent answerable to a verified person. An operator binds their ERC-8004 agent's key to their verified Concordium account (CIS-8) and registers it in the Concordium Agent Registry (CIS-8004). Quorrel's attester checks the binding and the owner's identity credential on Concordium, then writes the result into ERC-8004's own Reputation Registry on Base, where any contract can read it through QuorrelGate. Revoking on Concordium removes the mark on Base. 48% of mainnet registry agents already link a key on another chain, but Ethereum cannot read the link today; Quorrel carries it across.
 
+## Platform state (29 Nov 2026)
+
+- Project **Quorrel** created on the Encode platform 29 Nov (Checkpoint 1, due 22 Nov, was missed; the platform still let us create it).
+- The final checkpoint ("Checkpoint 2/2: Final Submissions", deadline Thu 10 Dec 00:59 GMT+1 = 9 Dec 23:59 UTC) asks for exactly these fields: **Description · Code · Demo Video · Testnet link · Which Concordium components does your project use? · Your path to mainnet · Slides · Live Demo**. Submit with the "Submit Now" button only when every field is final and Right has confirmed it.
+- Still to produce: Slides (a short deck), the Demo Video.
+- To check before submitting: Workshop 4 mentions "What the CertiK audit established about the contracts underneath"; our README and limits say the Concordium registry contracts are not third-party audited.
+
 ## Final portal fields
 
 **Project name:** Quorrel
