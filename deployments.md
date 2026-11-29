@@ -80,7 +80,8 @@ Accounts (public addresses only, created 28 Nov 2026; ours, test funds):
 
 - Live terms (from the `PAYMENT-REQUIRED` header of an unpaid call): 10 CCD to G (`3SLDGF…`) on `ccd:4221332d…` (Concordium testnet), fee paid by G as sponsor, resource `https://quorrel-attester.onrender.com/v1/deep-check/<id>`.
 - Hostile test: a payment for E's address signed with a random key was refused with `invalid_sender_signature`; nothing was served or settled (`services/attester/scripts/pay-deep-check.ts`).
-- Real paid check: to come.
+- Real paid check: F (`4puoPP…`) paid 10 CCD for a deep check of agent 10961; G sponsored the fee; HTTP 200. Payment settled on Concordium testnet: [`49de56e1…`](https://ccdexplorer.io/testnet/transaction/49de56e10fd3426ca38caa32e682659ccdfcf0b305db336aeee14ea3276e4468) (29 Nov 2026).
+- What that run exposed: the attester had restarted minutes earlier and was still rebuilding its records with a slow 200-block RPC scan, so the paid answer said "not answerable" while QuorrelGate read true. Fixed the same day: recovery now reads our events from Blockscout in about a second, and while rebuilding the attester answers 503 ("re-reading its marks") instead of any verdict (`test/recoveryFast.test.ts`).
 
 ### Revoke demo, first run (29 Nov 2026, 04:49 UTC, run 1)
 
