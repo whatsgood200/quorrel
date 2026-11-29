@@ -1,7 +1,7 @@
 # Concordium Trusted Agents Hackathon submission: Quorrel
 
 Deadline: Wed 9 Dec 2026, 23:59 UTC. Checkpoint 1: Sun 22 Nov 2026, 23:59 UTC.
-Edits after submitting: unknown; assume allowed until cutoff until the platform shows otherwise. Submit by 8 Dec.
+Submitted 29 Nov 2026. Edits stay open until the cutoff (View / Edit Submission on the checkpoint).
 
 Every field below is a draft for Right to confirm before pasting.
 
@@ -99,6 +99,10 @@ Shot list: [video-shotlist.md](video-shotlist.md).
 | Video | Limit | Length | Link | Tested in a private window |
 |---|---|---|---|---|
 | Demo | 3:00 | 2:20 | https://youtu.be/o4trx86UDhs | yes (oEmbed answers without sign-in, 29 Nov) |
+
+## Submitted (29 Nov 2026)
+
+Sent on Encode with the eight fields above. Components ticked: Concordium ID / Verify and Access, Agent Registry & Verified by Concordium badge, x402 payments, Sponsored transactions, Agent Registry MCP server. The Description field also carries the no-wallet demo line; the Testnet link's access note carries the registration transaction; the Slides note says arrow keys. No challenge or track was added (optional on the form).
 
 ## Before pressing submit
 
