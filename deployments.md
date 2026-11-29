@@ -67,6 +67,22 @@ Accounts (public addresses only, created 28 Nov 2026; ours, test funds):
 | Claim after revocation | Base Sepolia | **Refused**: to come |
 | Stranger forges the tag | Base Sepolia | ignored by the gate: to come |
 
+### Hero run on Tallyfin (29 Nov 2026, recorded for the video)
+
+| Step | Network | Proof |
+|---|---|---|
+| D connects (Rabby) and F connects (Concordium Wallet); Tallyfin (10960) picked | site | video, 0:21 to 0:52 |
+| Tallyfin's key signs the 251 CIS-8 canonical bytes | Base key, off chain | video |
+| Key bound to F (`CIS-8.registerExternalKey`), "Bound in c5ae56…8f16" | Concordium testnet | [F's transactions](https://ccdexplorer.io/testnet/account/4puoPPa2RnYJV4GXp5NQtiySnaVzSrPZrLGLByqxWc9cdDZ7Y1) |
+| Registered: token 1563, badge `JyP9UPygV6wyRZioQ3ZZE`, card `/cards/base-sepolia/10960.json` | Concordium testnet | registry entry |
+| Mark written (index 1, four marks: 1 agent, Concordium testnet IP, 2 of 3, 2036-11) | Base Sepolia | [`0x4d25d80b…`](https://base-sepolia.blockscout.com/tx/0x4d25d80bd353b54744e711dc28b6ec9c64c42287a16b815ef2c29d388b2aa524), 07:58:06 UTC |
+| `QuorrelGate.isAnswerable(10960)` | Base Sepolia | `true` |
+| Claim with someone else's agent (13) | Base Sepolia | refused: "the connected wallet does not own this agent" (video, 1:22) |
+
+### Revoke demo, second run (29 Nov 2026, 09:57 UTC, filmed)
+
+Unlink [`989fb4c1…`](https://ccdexplorer.io/testnet/transaction/989fb4c1e401c616feed0e638953894f2277aea03bba4a5a6f51d81d2274728f), withdraw [`0x1d1e939b…`](https://base-sepolia.blockscout.com/tx/0x1d1e939ba8de3f5946a90479cca2ca83b9c4ae5d46bc3785073547a5029b716a), gate false, relink [`0217d2e3…`](https://ccdexplorer.io/testnet/transaction/0217d2e3ed4b615fff0953c390723a917f0fa30e6462d5e7755ce40a7e6f195a), fresh mark [`0x6f69f1da…`](https://base-sepolia.blockscout.com/tx/0x6f69f1dac1cafef49da7a86a5d8099a2ea5754f64e0c79bef5ab80fb457ccb02), gate true. The whole crossing took about 30 seconds.
+
 ### Rehearsal on the demo agent (28 Nov 2026)
 
 | Step | Network | Proof |
